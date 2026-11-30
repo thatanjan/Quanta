@@ -1,6 +1,6 @@
 """Tests for wlr-randr output parsing."""
 
-from desktopcontrol import wlr
+from desktopcontrol.backend import wlr
 
 SAMPLE = '''\
 DP-1 "GIGA-BYTE TECHNOLOGY CO., LTD. GS32Q 23482B600056 (DP-1)"

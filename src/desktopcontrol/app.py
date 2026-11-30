@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from .util import data_dir
-from .window import MainWindow
+from .core.util import data_dir
+from .ui.window import MainWindow
 
 
 class DesktopControlApp(Adw.Application):
