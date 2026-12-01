@@ -1,19 +1,25 @@
 # Desktop-Control: developer docs
 
-Desktop-Control is a native Wayland app (Python, GTK 4, libadwaita) that
-shows your monitor layout and controls monitors over DDC/CI (brightness,
-contrast, sharpness, gamma, color temperature). Today it has one page,
-**Monitor Control**.
+Desktop-Control is a native Wayland app (Python, GTK 4, libadwaita). Each
+sidebar page is a **feature**. Today there is one: **Monitor Control**
+(layout canvas, monitor info, DDC/CI picture controls). Planned: Wi-Fi,
+Bluetooth, theme.
 
 These docs are for people who want to understand the code and send
 changes. Read them in this order:
 
 | # | Doc | Read it to learn |
 |---|---|---|
-| 1 | [architecture.md](architecture.md) | Layers, threading model, data flow, key decisions |
-| 2 | [repo-layout.md](repo-layout.md) | What every folder and file does |
-| 3 | [how-to-change.md](how-to-change.md) | "I want to change X, where do I look?" |
+| 1 | [architecture.md](architecture.md) | Features, layers, shared code, threading, startup flow |
+| 2 | [repo-layout.md](repo-layout.md) | Folder map at a glance |
+| 3 | [how-to-change.md](how-to-change.md) | Generic changes: add a feature, window, shared code, tooling |
 | 4 | [development.md](development.md) | Setup, running, tests, formatting, git hooks |
+
+Per-feature code structure (file map, symbols, "if you want to change X"):
+
+| Feature | Doc |
+|---|---|
+| Monitor Control | [monitor/code-structure.md](monitor/code-structure.md) |
 
 ## Glossary
 

@@ -3,25 +3,32 @@
 ## Goals
 
 - Native Wayland look and feel using GTK 4 and libadwaita.
-- Show the real desktop layout (position, size, scale) of each output.
-- Control monitor settings over DDC/CI without freezing the UI, even when a
-  monitor hangs.
-- Stay generic: no per-model code paths. Anything a monitor reports
-  (ranges, presets) is read from that monitor.
+- One sidebar page per feature. A feature is self-contained: its own core,
+  backend and UI. New features (Wi-Fi, Bluetooth, theme) plug in without
+  changing the shell.
+- Control hardware without freezing the UI, even when a device hangs.
+- Stay generic: no per-model code paths. Anything a device reports (ranges,
+  presets) is read from that device.
 
-## Layers
+## Two axes: features and layers
 
-The package is split into four layers. A module may import from its own
-layer or a layer below it, never above.
+The code is organized two ways at once.
+
+**Features** are the sidebar pages. Each lives in `features/<name>/` and
+exposes one `FEATURE` object. The registry lists them. See
+[repo-layout.md](repo-layout.md#features) and the per-feature docs (for
+example [monitor/code-structure.md](monitor/code-structure.md)).
+
+**Layers** apply inside each feature and to shared code:
 
 ```
-shell   app.py, main.py, __init__.py, __main__.py, ui/window.py
+shell     app.py, main.py, __init__.py, __main__.py
   │
-ui      ui/*.py          GTK widgets (monitor_page, layout_canvas, …)
+ui        <feature>/ui/*.py, shared/ui/*.py      GTK widgets
   │
-backend backend/*.py     ddcutil + wlr-randr access, presets cache
+backend   <feature>/backend/*.py                 subprocess, Gio, sysfs
   │
-core    core/*.py        pure helpers: data_dir(), aspect_ratio()
+core      <feature>/core/*.py, shared/core/*.py  pure logic, stdlib only
 ```
 
 | Layer | Rule | Why |
@@ -31,103 +38,96 @@ core    core/*.py        pure helpers: data_dir(), aspect_ratio()
 | `ui` | GTK widgets. Calls backend, never the reverse. | Widgets are replaceable. |
 | `shell` | Creates the `Adw.Application`, window and CLI. | Wiring only. |
 
-`backend/wlr.py` imports `Gio` and `GLib` for its async subprocess call.
-It has no widgets, so it stays in `backend`.
+Two import rules sit on top of the layer rule:
+
+1. **Features never import each other.** Shared code goes in `shared/`.
+2. **`shared/` never imports `features/`.** The window receives the feature
+   list as an argument, so the shared window stays generic.
+
+`features/monitor/backend/wlr.py` imports `Gio` and `GLib` for its async
+subprocess call. It has no widgets, so it stays in `backend`.
+
+## Shared code
+
+| Package | Holds |
+|---|---|
+| `shared/core/` | `paths.data_dir()`, `util.aspect_ratio()` |
+| `shared/ui/` | `window.MainWindow`, `feature.Feature`, `async_.background()` |
+
+There is no `shared/backend/` yet. Add it when a second feature needs
+common subprocess code.
 
 ## Threading model
 
 Two rules keep the UI responsive:
 
 1. **Blocking work runs off the main loop.** Use
-   `ui/_async.background(work, done)`. It starts a daemon thread for
+   `shared/ui/async_.background(work, done)`. It starts a daemon thread for
    `work()`, then calls `done(result)` on the GTK main loop through
-   `GLib.idle_add`. Never call `ddcutil` directly from a signal handler or
-   a `do_*` method.
-2. **wlr-randr uses `Gio.Subprocess`.** `wlr.fetch_outputs_async` does
-   not block at all, so it needs no thread.
+   `GLib.idle_add`. Never call a subprocess directly from a signal handler
+   or a `do_*` method.
+2. **wlr-randr uses `Gio.Subprocess`.** `wlr.fetch_outputs_async` does not
+   block at all, so it needs no thread.
 
 ### Why DDC needs special care
 
 `ddcutil` serializes every instance behind one global lock. One monitor
 that hangs on `capabilities` blocks reads and writes for all other
-monitors. Two mechanisms handle this:
+monitors. Two mechanisms handle this (details in
+[monitor/code-structure.md](monitor/code-structure.md#ddc-safety)):
 
-- `ddc.cancel()` kills the in-flight `ddcutil` process. The picture
-  controls call it when the selected monitor changes, so a straggler from
-  the previous monitor cannot block the new one.
-- A generation counter in `PictureControls` (`_ddc_generation`) drops
-  results from an older selection. A slow read for monitor A never fills
-  the sliders of monitor B.
+- `ddc.cancel()` kills the in-flight `ddcutil` process when the selected
+  monitor changes.
+- A generation counter in `PictureControls` drops results from an older
+  selection.
 
-## Data flow
-
-### Startup
+## Startup flow
 
 ```
-MainWindow
- └─ MonitorControlPage
-     ├─ wlr.fetch_outputs_async(_on_outputs)     (Gio, no thread)
-     │    └─ LayoutCanvas.set_outputs(outputs)
-     │         └─ emits "output-selected" (leftmost output)
-     │              ├─ InfoPanel.set_output(output)
-     │              └─ PictureControls.select(connector)
-     └─ background(ddc.find_displays, PictureControls.set_displays)
+app.py  do_activate
+ └─ MainWindow(FEATURES)                            shared/ui/window.py
+     ├─ for each Feature (sorted by order):
+     │    ├─ feature.build_page()   → added to Adw.ViewStack
+     │    └─ sidebar row named feature.id
+     └─ select first row → stack shows that page
 ```
 
-### Selecting a monitor (picture controls)
+Each feature's page then starts its own loading. For Monitor Control:
 
 ```
-select(connector)
- ├─ bump _ddc_generation, ddc.cancel()          # kill straggler
- └─ background(read VCP 0x10, 0x12, 0x87)        # sliders first
-      └─ _on_ddc_values
-           ├─ sliders get (current, max) from the monitor
-           └─ background(read gamma, color, presets)
-                └─ _on_presets → gamma and color dropdowns
-```
-
-`presets.get(display)` runs `ddcutil capabilities` once per display and
-caches the parsed result. Only a non-empty dump is cached, so a canceled
-call is retried next time.
-
-### Changing a value
-
-```
-slider / dropdown changed
- └─ _on_ddc_changed / _on_*_selected   (ignored while _ddc_loading)
-      └─ GLib timeout 300 ms           (debounce: last value wins)
-           └─ background(ddc.set_value)
-                └─ _on_ddc_written     (shows an error in the group description on failure)
+MonitorControlPage
+ ├─ wlr.fetch_outputs_async(_on_outputs)     (Gio, no thread)
+ │    └─ LayoutCanvas.set_outputs(outputs)
+ │         └─ emits "output-selected" (leftmost output)
+ │              ├─ InfoPanel.set_output(output)
+ │              └─ PictureControls.select(connector)
+ └─ background(ddc.find_displays, PictureControls.set_displays)
 ```
 
 ## Key decisions
 
+- **Feature folders with a registry.** `features/registry.py` is the only
+  list the app reads. Adding a feature is one folder plus one line.
+- **Feature contract.** `Feature(id, title, icon, order, build_page)` in
+  `shared/ui/feature.py`. `id` is also the view-stack page name.
 - **Code-built UI, no `.ui` XML.** All widgets are created in Python.
   `data/ui` was removed on purpose.
 - **`Adw.ActionRow`, not `Adw.PropertyRow`.** The installed libadwaita
   does not provide `PropertyRow`.
-- **Clamp children need a natural width.** `Adw.Clamp` gives its child
-  the child's natural width, capped at its maximum. Cards that must fill
-  the clamp set a minimum width (`MIN_LAYOUT_W`, 1360 px). See
-  [how-to-change.md](how-to-change.md#change-card-widths).
-- **Presets are read from the monitor.** Gamma (`0x72`) and color preset
-  (`0x14`) dropdowns appear only when the monitor's capabilities list
-  them. Continuous sliders read their max from `getvcp`.
-- **Gamma is written as SL-only.** `setvcp 72 x00SS` is accepted by the
-  tested BenQ monitor. The SH-based form failed with `DDCRC_VERIFY`.
-- **Color preset is one byte.** `setvcp 14 xSS`.
+- **Clamp children need a natural width.** `Adw.Clamp` gives its child the
+  child's natural width, capped at its maximum. Cards that must fill the
+  clamp set a minimum width. See
+  [monitor/code-structure.md](monitor/code-structure.md#card-widths).
 - **`Gtk.Window.set_child` is wrong for Adw windows.** Use
   `Adw.ApplicationWindow.set_content`. The other call aborts at runtime.
-- **`wlr.parse` (text) is kept for tests only.** The app uses
-  `wlr.parse_json` (`wlr-randr --json`).
+- **Generic over specific.** No model names in code. Monitor presets come
+  from each monitor's capabilities.
 
 ## Where state lives
 
+Per-feature state is listed in each feature's doc. Shell-level state:
+
 | State | Owner | Lifetime |
 |---|---|---|
-| Outputs, selected output | `LayoutCanvas` | Until the next `set_outputs` |
-| Info panel values | `InfoPanel` | Rebuilt per selection |
-| EDID per connector | `InfoPanel._edid_cache` | App session |
-| Connector → display map | `PictureControls._displays` | App session |
-| Parsed presets per display | `backend/presets._cache` | Process |
-| Running ddcutil process | `backend/ddc._proc` | One call |
+| Feature list | `features/registry.FEATURES` | Process |
+| Open window and its pages | `MainWindow` | Until the window closes |

@@ -100,7 +100,7 @@ run `make format`, review the diff, commit, and push again.
   monitor reports before changing the code that reads it.
 - Writes change real monitor settings. Use a safe value when you test a
   new feature code, and note the original value so you can restore it.
-- Keep blocking calls on the worker thread (`ui/_async.background`).
+- Keep blocking calls on the worker thread (`shared/ui/async_.background`).
 
 ## 8. Common problems
 
@@ -111,4 +111,4 @@ run `make format`, review the diff, commit, and push again.
 | Sliders stay disabled | `ddcutil detect` found no display, or the feature read failed. Run `ddcutil detect` by hand. |
 | Dropdowns for gamma or color are missing | The monitor's capabilities do not list the feature, or the current value is not in the list. |
 | `make check` fails after your edit | Run `make format`, then check the diff. |
-| Layout card and headers misaligned | The card needs the minimum width. See [how-to-change.md](how-to-change.md#card-widths-and-page-layout). |
+| Layout card and headers misaligned | The card needs the minimum width. See [monitor/code-structure.md](monitor/code-structure.md#card-widths). |

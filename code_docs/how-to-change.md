@@ -1,191 +1,103 @@
 # How to change things
 
-Each entry says where the behavior lives, what else to touch, and how to
-check the change. Names are real symbols in the code. Read
-[architecture.md](architecture.md) first if you are new to the layers.
+Generic changes are here. Changes inside one feature are in that feature's
+doc, for example [monitor/code-structure.md](monitor/code-structure.md#if-you-want-to-change).
+Read [architecture.md](architecture.md) first if you are new to the layers.
 
-## Monitor layout canvas
+## Features
 
-### Change the gap between monitor rectangles
+### Add a new feature (for example, Wi-Fi)
 
-- **Where:** `_GAP` in `ui/layout_canvas.py`. Screen pixels, not scaled
-  by zoom.
-- **Also:** `_draw()` insets each rectangle by half the gap. The hit-test
-  list is built from the same inset box, so clicks still match.
-- **Check:** `make test`, then launch and look at two adjacent monitors.
+1. Create `src/desktopcontrol/features/wifi/` with `core/`, `backend/`,
+   `ui/` subfolders (each with an empty `__init__.py`).
+2. Write the widgets in `ui/`, hardware calls in `backend/`, parsing in
+   `core/`. Follow the layer rules.
+3. In `features/wifi/__init__.py`, define:
+   ```python
+   from ...shared.ui.feature import Feature
+   from .ui.page import WifiPage
 
-### Change the selected-monitor outline color
+   FEATURE = Feature(
+       id="wifi",
+       title="Wi-Fi",
+       icon="network-wireless-symbolic",
+       order=20,
+       build_page=WifiPage,
+   )
+   ```
+4. In `features/registry.py`, import it and add it to `FEATURES`.
+5. Add tests under `tests/features/wifi/` that need no hardware.
+6. Add `code_docs/wifi/code-structure.md`, following the monitor doc.
+7. **Check:** launch the app. The new row appears in the sidebar, sorted by
+   `order`, and selecting it shows the page. Collapse the window; the
+   sidebar still hides on selection.
 
-- **Where:** `_draw()` in `ui/layout_canvas.py`. Colors come from the
-  theme through `get_style_context().lookup_color(...)`: `accent_bg_color`
-  for fills and unselected outlines, `window_fg_color` for the selected
-  outline and text.
-- **Rule:** do not define new hex colors. Use a theme color name. Add a
-  fallback only where the lookup can fail.
-- **Check:** switch between light and dark themes. The selected outline
-  must still stand out from the window background.
+Nothing in `shell/` or `shared/` changes.
 
-### Change zoom behavior
+### Change the sidebar order or icon
 
-- **Where:** `_set_zoom`, `zoom_in`, `zoom_out`, `zoom_fit`, `_on_scroll`
-  in `ui/layout_canvas.py`. Limits are `_MIN_ZOOM` and `_MAX_ZOOM`. Ctrl+scroll
-  zooms; plain scroll pans (handled by the scroller in `monitor_page.py`).
+- **Where:** the `order` and `icon` fields in that feature's `FEATURE`.
+- **Check:** lower `order` shows higher in the sidebar.
 
-### Change which outputs appear on the canvas
+### Remove a feature
 
-- **Where:** `LayoutCanvas.set_outputs()`. It keeps only outputs with
-  `enabled` and `current` set. Default selection is the leftmost output.
-- **Check the data:** the fields come from `wlr.parse_json()` in
-  `backend/wlr.py`.
+1. Delete its line from `features/registry.py`.
+2. Delete `features/<name>/` and `tests/features/<name>/`.
+3. Delete its doc folder under `code_docs/`.
 
-### Change how the layout is positioned (rotated monitors, scale)
+## Shared code
 
-- **Where:** `_bbox()` in `ui/layout_canvas.py` swaps width and height for
-  rotated transforms. Draw positions come from `o.position` and the zoom.
+### Add a shared helper
 
-## Card widths and page layout
+- Pure formatting or path logic: `shared/core/`.
+- A GTK widget or window piece: `shared/ui/`.
+- Subprocess code used by two features: create `shared/backend/`, and keep
+  it free of widgets.
+- **Rule:** move code here only when a second feature needs it. Do not
+  import `features/` from `shared/`.
 
-### Change card widths
+### Change the window frame (sidebar, header bars, menu)
 
-- **Where:**
-  - `MIN_LAYOUT_W` (1360 px) in `ui/layout_canvas.py`: the layout's
-    minimum width. The other cards reuse it.
-  - `Adw.Clamp(maximum_size=1400, tightening_threshold=0)` in
-    `ui/monitor_page.py`, `ui/info_panel.py`, `ui/picture_controls.py`.
-  - `body.set_size_request(int(MIN_LAYOUT_W), -1)` in `info_panel.py` and
-    `picture_controls.py`.
-- **Why the minimum width:** `Adw.Clamp` gives its child its natural
-  width, capped at `maximum_size`. Without a minimum, a card shrinks to
-  its content and does not line up with the layout card.
-- **Check:** the headers ("Monitor Information", "Picture Controls") and
-  the card edges must share the same left edge in the GUI.
+- **Where:** `MainWindow.__init__` and `_build_menu()` in
+  `shared/ui/window.py`. The sidebar is an `Adw.OverlaySplitView`.
+- **Check:** the sidebar still lists every feature from `FEATURES`.
 
-### Add a new card to the Monitor Control page
+### Change how a feature's page is opened
 
-- **Where:** `MonitorControlPage.__init__` in `ui/monitor_page.py`. Build
-  the widget, put it in the same clamp pattern, and `inner.append(...)`
-  in the order you want.
-- **Pattern to copy:** `ui/info_panel.py`. Header and content share one
-  clamp, and the body has the minimum width.
+- **Where:** `_on_row_selected` in `shared/ui/window.py`. It switches the
+  stack to the row name, which equals `Feature.id`. Do not rename one
+  without the other.
 
-## Sidebar and pages
+### Change background work
 
-### Add a new sidebar page (for example, Bluetooth)
-
-1. Put the widgets in a new module under `ui/` (for example
-   `ui/bluetooth_page.py`). Keep hardware calls in `backend/`.
-2. In `ui/window.py`, add the page to the stack:
-   `self._view_stack.add_titled(BluetoothPage(), "bluetooth", "Bluetooth")`.
-3. Add a sidebar row with the same name (`row.set_name("bluetooth")`).
-   `_on_row_selected` switches the stack to the row's name, so the two
-   names must match.
-4. **Check:** select the new row in the sidebar; the page should appear.
-   Collapse the window; the sidebar should hide on selection.
-
-### Change the sidebar or header bars
-
-- **Where:** `MainWindow.__init__` in `ui/window.py`. The sidebar is an
-  `Adw.OverlaySplitView`. The menu comes from `_build_menu()`.
-
-## Info panel
-
-### Add or rename a row in "Monitor Information"
-
-1. Add `("key", "Title")` to `_INFO_ROWS` in `ui/info_panel.py`.
-2. In `InfoPanel.set_output()`, call `self._set_row("key", value)`.
-   Use `dim=True` when the value is unknown.
-3. **Check:** select a monitor and confirm the row fills in. A missing
-   `_set_row` call leaves the row showing the placeholder `—`.
-
-### Change how EDID is read (manufacturer, date, HDR)
-
-- **Where:** `read_edid()` and `_parse_edid()` in `backend/wlr.py`. The
-  HDR EOTF bits are in the `tag == 6` branch.
-- **Test:** `tests/test_wlr.py` builds a synthetic EDID blob with
-  `_edid_with_hdr()`. Extend that helper for new cases.
-- **Note:** EDID is cached per connector in `InfoPanel._edid_cache`.
-
-### Change the aspect-ratio formatting
-
-- **Where:** `aspect_ratio()` in `core/util.py`. Odd modes fall back to
-  a decimal ratio (the `21` / `12` limits).
-
-## Picture controls (DDC/CI)
-
-### Add a new slider, such as Volume (`0x62`)
-
-1. Add `Feature("0x62", "Volume")` to `FEATURES` in `backend/ddc.py`.
-2. **Nothing else is needed for the UI.** `PictureControls` builds one
-   row per entry in `FEATURES`, reads the range from the monitor, and
-   writes through `ddc.set_value`.
-3. **Check:** run `ddcutil --display N getvcp 0x62` first. The feature
-   must be continuous (it reports `current value` and `max value`). A
-   non-continuous feature needs its own control type.
-
-### Change the debounce delay for writes
-
-- **Where:** the `300` in `GLib.timeout_add(...)` calls in
-  `ui/picture_controls.py` (`_on_ddc_changed`, `_on_gamma_selected`,
-  `_on_color_selected`).
-- **Why it exists:** dragging a slider sends many values. The timer
-  sends only the last one.
-
-### Change a ddcutil timeout
-
-- **Where:** `_run(args, timeout=20)` and `_popen(args, timeout)` in
-  `backend/ddc.py`. Callers pass `30` for `detect` and `capabilities`,
-  `20` for reads and writes.
-- **Note:** a timeout kills only that one call. Other monitors' calls
-  still wait behind the ddcutil lock.
-
-### Change how gamma or color presets are read
-
-- **Where:** `_gamma_presets()` (feature `0x72`) and `_color_presets()`
-  (feature `0x14`) in `backend/presets.py`. Color presets skip any label
-  containing "user".
-- **Caching:** `presets.get()` caches the parsed result per display. Only
-  a non-empty dump is cached, so a canceled call is retried.
-- **Readback:** the current value is read by `get_gamma()` and
-  `get_color_preset()` in `backend/ddc.py`. Their regexes handle both
-  `(0x05)` and `sl=0x06` forms.
-
-### Change how gamma or color values are written
-
-- **Where:** `set_value()` in `backend/ddc.py`. Gamma is sent as
-  `x00SS` (SL only, SH = 0). Color preset is sent as `xSS` (one byte).
-- **Warning:** the SH-based gamma form failed on the BenQ GW2490 with
-  `DDCRC_VERIFY`. Test any change on real hardware. The sandbox has no
-  `/dev/i2c`.
-
-### Make a value stop blocking other monitors
-
-- **Where:** `cancel()` in `backend/ddc.py`, called from
-  `PictureControls.select()`. Do not call `cancel()` before the early
-  returns in `select()`, or the initial detect could be killed.
+- **Where:** `background()` in `shared/ui/async_.py`. It runs `work()` on a
+  daemon thread and calls `done(result)` on the GTK loop.
+- **Rule:** calls that take more than a few milliseconds go through this
+  helper.
 
 ## Application shell
 
 ### Change the app ID
 
-- **Where:** `APP_ID` in `main.py`. The `--app-id` flag overrides it for
-  a dev instance.
+- **Where:** `APP_ID` in `main.py`. The `--app-id` flag overrides it for a
+  dev instance.
 - **Also:** the icon file must match the ID
   (`data/icons/.../io.github.desktopcontrol.svg`). `app._on_about` calls
   `set_application_icon("io.github.desktopcontrol")`. Update that call too.
-- **Test:** `tests/test_smoke.py::test_app_id_shape` checks the shape.
+- **Test:** `tests/test_smoke.py::test_app_id_shape`.
 
 ### Change the version
 
 - **Where:** `__version__` in `src/desktopcontrol/__init__.py`.
 - **Also:** `app._on_about` has its own `set_version("0.1.0")`. Update both,
-  or use `__version__` there (it is a small cleanup).
+  or use `__version__` there (a small cleanup).
 
 ### Add a keyboard shortcut or menu action
 
 1. Create an action in `DesktopControlApp._setup_actions()` in `app.py`.
 2. Bind an accelerator in `__init__` with `set_accels_for_action`.
-3. For a menu entry, add it to `_build_menu()` in `ui/window.py` with the
-   `app.<name>` target.
+3. For a menu entry, add it to `_build_menu()` in `shared/ui/window.py` with
+   the `app.<name>` target.
 
 ### Load custom CSS
 
@@ -196,30 +108,22 @@ check the change. Names are real symbols in the code. Read
 
 ### Move files and fix the data path
 
-- **Where:** `data_dir()` in `core/util.py` finds the repo root with
-  `Path(__file__).resolve().parents[3]`. If you move `util.py`, change the
+- **Where:** `data_dir()` in `shared/core/paths.py` finds the repo root with
+  `Path(__file__).resolve().parents[4]`. If you move `paths.py`, change the
   number of parents.
 - **Check:** `tests/test_smoke.py::test_util_data_dir`.
 
 ## Tooling
 
-### Regenerate the VCP reference data
-
-- **Where:** `tools/gen_vcp_catalog.py`. Run it on the target machine:
-  `python tools/gen_vcp_catalog.py`. It writes
-  `data/vcp_catalog.json` and `data/vcp_monitors.json`.
-- **Note:** the app does not read these files at runtime. Feature
-  presets come from each monitor's live capabilities.
-
 ### Change formatting rules
 
 - **Where:** `[tool.ruff]` and `[tool.ruff.format]` in `pyproject.toml`
   (line length 88, double quotes).
-- **Check:** `make check`. Then `make format` to apply.
+- **Check:** `make check`, then `make format` to apply.
 
 ### Add a test
 
-- **Where:** a new `tests/test_<name>.py`. `pytest` collects everything
-  under `tests/` (set in `[tool.pytest.ini_options]`).
+- **Where:** `tests/test_<name>.py`, or `tests/features/<feature>/` for
+  feature tests. `pytest` collects everything under `tests/`.
 - **Rule:** tests must run without a display or a monitor. Use synthetic
-  data, as `test_wlr.py` does.
+  data, as `tests/features/monitor/test_wlr.py` does.
