@@ -14,6 +14,13 @@
       "sourceType": "github",
       "skillPath": "skills/code-comments/SKILL.md",
       "computedHash": "6fa54bb53723531fe4810051b3ece6de1ee7a93ec176c8ce816da26a17b09379"
+    },
+    "documentation": {
+      "source": "anthropics/knowledge-work-plugins",
+      "commit": "0f9465302d18cc503f46846404d270678dc2e971",
+      "sourceType": "github",
+      "skillPath": "engineering/skills/documentation/SKILL.md",
+      "computedHash": "d401429502dcfb37aadfbeddcc3577a9618c393555d305c56821800570dcd1ed"
     }
   }
 }
