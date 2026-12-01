@@ -56,6 +56,7 @@ class DesktopControlApp(Adw.Application):
         dialog = Adw.AboutWindow(transient_for=self.get_active_window())
         dialog.set_application_name("Desktop-Control")
         dialog.set_application_icon("io.github.desktopcontrol")
+        # Must match desktopcontrol.__version__ (kept in sync by hand).
         dialog.set_version("0.1.0")
         dialog.set_developer_name("anjan")
         dialog.add_link_section("https://wayland.freedesktop.org/")

@@ -12,6 +12,7 @@ def background(work, done) -> None:
     main loop. Keeps blocking ddcutil calls off the UI thread."""
 
     def run() -> None:
+        """Thread body: run work(), then schedule done() on the main loop."""
         result = work()
         GLib.idle_add(done, result)
 

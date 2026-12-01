@@ -51,6 +51,7 @@ class MainWindow(Adw.ApplicationWindow):
         monitor_row_box.append(Gtk.Image(icon_name="video-display-symbolic"))
         monitor_row_box.append(Gtk.Label(label="Monitor Control", xalign=0))
         monitor_row = Gtk.ListBoxRow(child=monitor_row_box)
+        # The row name doubles as the view-stack page name (see _on_row_selected).
         monitor_row.set_name("monitor")
         nav_list.append(monitor_row)
         nav_list.connect("row-selected", self._on_row_selected)

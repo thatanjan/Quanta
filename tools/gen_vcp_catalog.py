@@ -29,11 +29,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO / "data"
 
+# "VCP code 0x10 (Brightness): <current>, max" lines from `getvcp all`.
 _VCP_RE = re.compile(r"^VCP code 0x([0-9a-fA-F]{2}) \((.*?)\s*\): (.*)$")
+# Continuous features report "current value = N, max value = M".
 _CONT_RE = re.compile(r"current value =\s*(\d+), max value =\s*(\d+)")
 
 
 def run(args: list[str]) -> str:
+    """Run a command, return stdout. Exit on failure so no partial JSON is written."""
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         sys.exit(f"FAILED: {' '.join(args)}\n{proc.stderr.strip()}")
@@ -158,6 +161,7 @@ def connector_map() -> dict[int, str]:
 
 
 def main() -> None:
+    """Write both data files under data/, then print a short summary."""
     version = run(["ddcutil", "--version"]).splitlines()[0]
     now = datetime.date.today().isoformat()
 

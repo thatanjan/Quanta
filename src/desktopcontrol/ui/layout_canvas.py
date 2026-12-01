@@ -54,6 +54,7 @@ class LayoutCanvas(Gtk.DrawingArea):
         self._selected: wlr.Output | None = None
         self._hit_rects: list[tuple[wlr.Output, float, float, float, float]] = []
         self._user_zoomed = False  # manual zoom disables auto-refit on resize
+        # Canvas width at the last auto-fit; a resize past 2 px triggers a refit.
         self._fit_width = 0.0
         self.set_draw_func(self._draw)
 
@@ -270,6 +271,8 @@ class LayoutCanvas(Gtk.DrawingArea):
             block_h = sum(heights)
             block_w = max(widths) if widths else 0
 
+            # Full label block fits inside the rectangle; otherwise only the
+            # connector name is drawn, below it.
             if block_w <= w - 12 and block_h <= h - 12:
                 tx, ty = x + (w - block_w) / 2.0, y + (h - block_h) / 2.0
                 _rgba(cr, accent_fg.red, accent_fg.green, accent_fg.blue, 1.0)
@@ -287,6 +290,7 @@ class LayoutCanvas(Gtk.DrawingArea):
                 layout.set_font_description(Pango.FontDescription(font))
                 layout.set_text(text, -1)
                 lw = layout.get_pixel_size()[0]
+                # Center each line within the widest line of the block.
                 cr.move_to(tx + (block_w - lw) / 2.0 if block_w >= lw else tx, ty)
                 PangoCairo.show_layout(cr, layout)
                 ty += line_h

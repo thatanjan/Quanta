@@ -54,6 +54,7 @@ class Output:
         return max((m.refresh for m in self.modes), default=None)
 
 
+# "1920x1080 px, 143.998 Hz" plus optional "(current, preferred)" flags.
 _MODE_RE = re.compile(r"^(\d+)x(\d+) px, ([\d.]+) Hz")
 
 
@@ -64,6 +65,7 @@ def parse(text: str) -> list[Output]:
     for line in text.splitlines():
         if not line.strip():
             continue
+        # Output headers are unindented; all detail lines are indented.
         if not line[0].isspace():
             m = re.match(r'^(\S+)(?:\s+"(?P<desc>.*)")?\s*$', line)
             if m:
@@ -86,6 +88,7 @@ def parse(text: str) -> list[Output]:
         elif m := _MODE_RE.match(s):
             mode = Mode(int(m.group(1)), int(m.group(2)), float(m.group(3)))
             cur.modes.append(mode)
+            # Flags are the trailing parenthesized list, e.g. "(current, preferred)".
             flags = set()
             if "(" in s and s.endswith(")"):
                 flags = {f.strip() for f in s[s.index("(") + 1 : -1].split(",")}

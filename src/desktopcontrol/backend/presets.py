@@ -10,10 +10,13 @@ import re
 
 from .ddc import capabilities
 
+# Capabilities lines: "Feature: 14 (...)" starts a block, then either a
+# "descriptor:" byte list (gamma) or "NN: label" value rows (color).
 _FEATURE_RE = re.compile(r"^\s*Feature:\s*(\S+)")
 _DESCRIPTOR_RE = re.compile(r"descriptor:\s*((?:[0-9A-Fa-f]{2}\s*)+)")
 _PRESET_VALUE_RE = re.compile(r"^\s+([0-9A-Fa-f]{2}):\s+(.+?)\s*$")
 
+# display number -> parsed (gamma, color) presets, kept for the process lifetime.
 _cache: dict[int, tuple[list[int], list[tuple[int, str]]]] = {}
 
 

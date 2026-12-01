@@ -2,6 +2,7 @@
 
 from desktopcontrol.backend import wlr
 
+# Realistic wlr-randr text: DP-1 enabled with a current mode, HDMI-A-1 disabled.
 SAMPLE = """\
 DP-1 "GIGA-BYTE TECHNOLOGY CO., LTD. GS32Q 23482B600056 (DP-1)"
   Make: GIGA-BYTE TECHNOLOGY CO., LTD.
@@ -54,6 +55,7 @@ def test_parse_empty():
     assert wlr.parse("") == []
 
 
+# Same two outputs as SAMPLE, in `wlr-randr --json` shape.
 SAMPLE_JSON = """
 [{"name": "DP-1", "description": "desc (DP-1)", "make": "GIGA-BYTE",
  "model": "GS32Q", "serial": "23482B600056", "enabled": true,

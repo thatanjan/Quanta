@@ -18,7 +18,9 @@ from dataclasses import dataclass
 _DISPLAY_RE = re.compile(r"^Display (\d+)\s*$")
 _CONNECTOR_RE = re.compile(r"DRM_connector:\s+card\d+-(\S+)")
 _VALUE_RE = re.compile(r"current value =\s*(\d+),\s*max value =\s*(\d+)")
+# Readback regexes: group 1 is the SL byte of the current preset.
 _GAMMA_SL_RE = re.compile(r"sl=0x([0-9A-Fa-f]{2})")
+# Color readback shows either "(0x05)" or "sl=0x06" depending on ddcutil version.
 _COLOR_CUR_RE = re.compile(r"(?:\(0x|sl=0x)([0-9A-Fa-f]{2})")
 
 GAMMA_CODE = "0x72"
@@ -40,6 +42,8 @@ FEATURES: tuple[Feature, ...] = (
 )
 
 
+# In-flight ddcutil process. Set by _popen() on a worker thread, read by
+# cancel() on the GTK thread, so only the reference is shared.
 _proc: subprocess.Popen | None = None
 
 

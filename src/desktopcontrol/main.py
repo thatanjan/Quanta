@@ -26,6 +26,7 @@ def main() -> int:
         default=APP_ID,
         help="Override the application ID (useful when running unpackaged).",
     )
+    # Unknown flags are left for GTK, which parses its own options (--gapplication-*).
     args, extra = parser.parse_known_args()
 
     flags = Gio.ApplicationFlags.DEFAULT_FLAGS

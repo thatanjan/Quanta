@@ -29,6 +29,7 @@ class InfoPanel(Gtk.Box):
 
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        # connector -> parsed EDID (or None); sysfs is read once per connector.
         self._edid_cache: dict[str, dict | None] = {}
         # Header and columns share one clamp so they align with the layout card.
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)

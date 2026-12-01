@@ -23,7 +23,11 @@ class PictureControls(Gtk.Box):
         self._displays: dict[str, int] | None = None
         self._selected_connector: str | None = None
         self._ddc_display: int | None = None
+        # Bumped on every selection; async results tagged with an older
+        # generation are dropped, so a slow read never fills the wrong monitor.
         self._ddc_generation = 0
+        # True while code sets slider/dropdown values, so their change
+        # handlers do not echo the value back to the monitor.
         self._ddc_loading = False
         self._ddc_timers: dict[str, int] = {}
         self._ddc_rows: dict[str, Adw.ActionRow] = {}
@@ -117,6 +121,7 @@ class PictureControls(Gtk.Box):
         ddc.cancel()
 
         def work() -> dict[str, tuple[int, int] | None]:
+            """Worker thread: read (current, max) for every slider feature."""
             return {f.code: ddc.get_value(display, f.code) for f in ddc.FEATURES}
 
         background(work, lambda values: self._on_ddc_values(generation, values))
@@ -149,6 +154,7 @@ class PictureControls(Gtk.Box):
             return
 
         def read_presets() -> tuple:
+            """Worker thread: current gamma/color values plus cached presets."""
             gamma_cur = ddc.get_gamma(display)
             color_cur = ddc.get_color_preset(display)
             gamma_presets, color_presets = presets.get(display)
