@@ -6,7 +6,7 @@ import math
 
 import gi
 
-from ..backend import wlr
+from ..core.outputs import Output
 
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GObject, Gtk, Pango, PangoCairo  # noqa: E402
@@ -31,7 +31,7 @@ class LayoutCanvas(Gtk.DrawingArea):
     """Draws enabled outputs as rectangles, positioned and sized like the
     real desktop. Zoom is a px-per-screen-px factor; fit computes it from
     the allocation. Clicking a rectangle selects it (emits
-    "output-selected" with the wlr.Output)."""
+    "output-selected" with the Output)."""
 
     __gsignals__ = {
         "output-selected": (
@@ -45,14 +45,14 @@ class LayoutCanvas(Gtk.DrawingArea):
         """Set up drawing state, the Ctrl+scroll zoom controller and the
         click-to-select gesture."""
         super().__init__()
-        self._outputs: list[wlr.Output] = []
+        self._outputs: list[Output] = []
         self._zoom = 0.12
         self._needs_fit = True
         self._error: str | None = None
         self._content_w = 900.0
         self._content_h = 200.0
-        self._selected: wlr.Output | None = None
-        self._hit_rects: list[tuple[wlr.Output, float, float, float, float]] = []
+        self._selected: Output | None = None
+        self._hit_rects: list[tuple[Output, float, float, float, float]] = []
         self._user_zoomed = False  # manual zoom disables auto-refit on resize
         # Canvas width at the last auto-fit; a resize past 2 px triggers a refit.
         self._fit_width = 0.0
@@ -71,7 +71,7 @@ class LayoutCanvas(Gtk.DrawingArea):
 
     # --- public API -----------------------------------------------------
 
-    def set_outputs(self, outputs: list[wlr.Output]) -> None:
+    def set_outputs(self, outputs: list[Output]) -> None:
         """Replace the outputs to draw, re-fit, select the leftmost one
         and emit "output-selected"."""
         self._outputs = [o for o in outputs if o.enabled and o.current]
@@ -87,7 +87,7 @@ class LayoutCanvas(Gtk.DrawingArea):
         if self._selected is not None:
             self.emit("output-selected", self._selected)
 
-    def select(self, output: wlr.Output) -> None:
+    def select(self, output: Output) -> None:
         """Select an output (no-op if already selected) and emit the signal."""
         if output is self._selected:
             return

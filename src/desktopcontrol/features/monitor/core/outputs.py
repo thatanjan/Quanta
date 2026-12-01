@@ -1,18 +1,13 @@
-"""Monitor information via wlr-randr (wlr-output-management protocol).
+"""Pure data model and parsers for wlr-randr output (no I/O, no GTK).
 
-Parses `wlr-randr` stdout into Output dataclasses. Fetch is async via
-Gio.Subprocess so the UI never blocks.
+Parses `wlr-randr` stdout into Output dataclasses.
 """
 
 from __future__ import annotations
 
-import glob
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Callable
-
-from gi.repository import Gio, GLib
 
 
 @dataclass
@@ -144,93 +139,3 @@ def parse_json(text: str) -> list[Output]:
                 out.preferred = mode
         outputs.append(out)
     return outputs
-
-
-def read_edid(connector: str) -> dict | None:
-    """Read + parse the EDID of a connector from sysfs.
-
-    Returns {"mfg": str, "date": str, "hdr": [str, ...]} or None when the
-    EDID is missing/unreadable (needs read access to /sys/class/drm).
-    """
-    for path in glob.glob(f"/sys/class/drm/card*-{connector}/edid"):
-        try:
-            with open(path, "rb") as f:
-                data = f.read()
-        except OSError:
-            return None
-        if len(data) < 128 or data[:8] != b"\x00\xff\xff\xff\xff\xff\xff\x00":
-            return None
-        return _parse_edid(data)
-    return None
-
-
-def _parse_edid(data: bytes) -> dict:
-    """Extract PNP manufacturer id, manufacture date and HDR EOTFs from
-    a raw EDID blob (block 0 + CEA-861 extension blocks)."""
-    info: dict = {"mfg": "", "date": "", "hdr": []}
-
-    # Manufacturer ID: bytes 8-9 big-endian; bit 15 reserved, then three
-    # 5-bit ASCII letters (offset 0x40) at shifts 10, 5, 0.
-    v = (data[8] << 8) | data[9]
-    letters = [(v >> 10) & 0x1F, (v >> 5) & 0x1F, v & 0x1F]
-    info["mfg"] = "".join(chr(0x40 + c) for c in letters if 1 <= c <= 26)
-
-    week, year = data[16], data[17] + 1990
-    if 1 <= week <= 255:
-        info["date"] = f"{year}, week {week}"
-    elif year >= 1990:
-        info["date"] = str(year)
-
-    # CEA-861 extension blocks: HDR video data block (tag 6) lists EOTFs.
-    ext_count = data[126] if len(data) >= 127 else 0
-    for i in range(ext_count):
-        off = 128 * (i + 1)
-        if off + 4 > len(data) or data[off] != 0x02:
-            continue
-        p = off + 3
-        for _ in range((data[off + 2] >> 4) & 0x0F):
-            if p >= off + 128:
-                break
-            header = data[p]
-            tag, length = header >> 5, header & 0x7F
-            if tag == 6 and length >= 1 and p + 1 < off + 128:
-                eotf = data[p + 1]
-                if eotf & 0x01:
-                    info["hdr"].append("Traditional Gamma")
-                if eotf & 0x02:
-                    info["hdr"].append("HDR10 (PQ)")
-                if eotf & 0x04:
-                    info["hdr"].append("HLG")
-            p += 1 + length
-    return info
-
-
-def fetch_outputs_async(callback: Callable[[list[Output], str | None], None]) -> None:
-    """Run wlr-randr asynchronously. Calls callback(outputs, error)."""
-
-    def _done(proc: Gio.Subprocess, result) -> None:
-        """Subprocess finish: parse JSON stdout, hand result to callback."""
-        try:
-            ok, stdout, _stderr = proc.communicate_utf8_finish(result)
-        except GLib.Error as e:  # pragma: no cover
-            callback([], str(e))
-            return
-        if not ok or proc.get_exit_status() != 0:
-            callback(
-                [], "wlr-randr failed; is it installed and running on wlroots/Hyprland?"
-            )
-            return
-        try:
-            callback(parse_json(stdout or ""), None)
-        except (ValueError, KeyError) as e:
-            callback([], f"could not parse wlr-randr JSON: {e}")
-
-    try:
-        proc = Gio.Subprocess.new(
-            ["wlr-randr", "--json"],
-            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
-        )
-    except Exception as e:
-        callback([], f"could not run wlr-randr: {e}")
-        return
-    proc.communicate_utf8_async(None, None, _done)

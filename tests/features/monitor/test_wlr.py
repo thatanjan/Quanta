@@ -1,6 +1,7 @@
 """Tests for wlr-randr output parsing."""
 
-from desktopcontrol.backend import wlr
+from desktopcontrol.features.monitor.core import outputs
+from desktopcontrol.features.monitor.core.edid import _parse_edid
 
 # Realistic wlr-randr text: DP-1 enabled with a current mode, HDMI-A-1 disabled.
 SAMPLE = """\
@@ -30,13 +31,13 @@ HDMI-A-1 "BNQ BenQ GW2490 ETY5R00428SL0 (HDMI-A-1)"
 
 def test_parse_basic():
     """Text parser: identity, current/preferred flags, position, modes."""
-    outs = wlr.parse(SAMPLE)
+    outs = outputs.parse(SAMPLE)
     assert [o.name for o in outs] == ["DP-1", "HDMI-A-1"]
     dp1 = outs[0]
     assert dp1.model == "GS32Q"
     assert dp1.display_name == "GS32Q"
     assert dp1.enabled is True
-    assert dp1.current == wlr.Mode(2560, 1440, 164.998993)
+    assert dp1.current == outputs.Mode(2560, 1440, 164.998993)
     assert dp1.preferred == dp1.current  # (preferred,current) on one line
     assert dp1.position == (1920, 0)
     assert len(dp1.modes) == 2
@@ -45,14 +46,14 @@ def test_parse_basic():
 
 def test_parse_disabled_output():
     """Disabled outputs keep enabled=False and no current mode."""
-    hdmi = wlr.parse(SAMPLE)[1]
+    hdmi = outputs.parse(SAMPLE)[1]
     assert hdmi.enabled is False
     assert hdmi.current is None
 
 
 def test_parse_empty():
     """Empty input yields no outputs."""
-    assert wlr.parse("") == []
+    assert outputs.parse("") == []
 
 
 # Same two outputs as SAMPLE, in `wlr-randr --json` shape.
@@ -70,11 +71,11 @@ SAMPLE_JSON = """
 
 def test_parse_json():
     """JSON parser: all extended fields land on the Output."""
-    outs = wlr.parse_json(SAMPLE_JSON)
+    outs = outputs.parse_json(SAMPLE_JSON)
     assert len(outs) == 1
     o = outs[0]
     assert o.name == "DP-1" and o.model == "GS32Q"
-    assert o.current == wlr.Mode(2560, 1440, 164.999)
+    assert o.current == outputs.Mode(2560, 1440, 164.999)
     assert o.preferred == o.current
     assert o.position == (1920, 0)
     assert o.physical_size == (698, 393)
@@ -88,7 +89,7 @@ def test_parse_json_adaptive_sync_missing():
 
     data = _json.loads(SAMPLE_JSON)
     del data[0]["adaptive_sync"]
-    assert wlr.parse_json(_json.dumps(data))[0].adaptive_sync is None
+    assert outputs.parse_json(_json.dumps(data))[0].adaptive_sync is None
 
 
 def _edid_with_hdr():
@@ -109,7 +110,7 @@ def _edid_with_hdr():
 
 def test_parse_edid():
     """EDID parser: PNP letters, date, HDR EOTF list from CEA block."""
-    info = wlr._parse_edid(_edid_with_hdr())
+    info = _parse_edid(_edid_with_hdr())
     assert info["mfg"] == "BNQ"
     assert info["date"] == "2024, week 20"
     assert info["hdr"] == ["HDR10 (PQ)", "HLG"]
@@ -120,5 +121,5 @@ def test_parse_edid_no_hdr_block():
     data = _edid_with_hdr()
     cea = bytearray(data[128:])
     cea[3] = (2 << 5) | 1  # video data block instead of HDR
-    info = wlr._parse_edid(bytes(cea))
+    info = _parse_edid(bytes(cea))
     assert info["hdr"] == []

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gtk
 
+from ....shared.ui.async_ import background
 from ..backend import ddc, wlr
-from ._async import background
+from ..core.outputs import Output
 from .info_panel import InfoPanel
 from .layout_canvas import LayoutCanvas, MIN_LAYOUT_W
 from .picture_controls import PictureControls
@@ -85,14 +86,14 @@ class MonitorControlPage(Gtk.Box):
         wlr.fetch_outputs_async(self._on_outputs)
         background(ddc.find_displays, self._pictures.set_displays)
 
-    def _on_outputs(self, outputs: list[wlr.Output], error: str | None) -> None:
+    def _on_outputs(self, outputs: list[Output], error: str | None) -> None:
         """Async fetch result: feed the canvas or show the error."""
         if error:
             self._canvas.set_error(error)
         else:
             self._canvas.set_outputs(outputs)
 
-    def _on_output_selected(self, _canvas, output: wlr.Output) -> None:
+    def _on_output_selected(self, _canvas, output: Output) -> None:
         """Fill the info panel and point the picture controls at the
         selected output."""
         self._info.set_output(output)

@@ -6,8 +6,9 @@ import math
 
 from gi.repository import Adw, Gtk, Pango
 
-from ..backend import wlr
-from ..core.util import aspect_ratio
+from ....shared.core.util import aspect_ratio
+from ..backend.wlr import read_edid
+from ..core.outputs import Output
 from .layout_canvas import MIN_LAYOUT_W
 
 _INFO_ROWS = (
@@ -25,7 +26,7 @@ _INFO_ROWS = (
 
 
 class InfoPanel(Gtk.Box):
-    """Two equal columns of Adw.ActionRow, filled from one wlr.Output."""
+    """Two equal columns of Adw.ActionRow, filled from one Output."""
 
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -73,7 +74,7 @@ class InfoPanel(Gtk.Box):
         clamp.set_child(body)
         self.append(clamp)
 
-    def set_output(self, output: wlr.Output) -> None:
+    def set_output(self, output: Output) -> None:
         """Fill every row from the selected output (EDID cached per
         connector)."""
         self._set_row("connection", output.name)
@@ -102,7 +103,7 @@ class InfoPanel(Gtk.Box):
             self._set_row("adaptive_sync", "On" if output.adaptive_sync else "Off")
 
         if output.name not in self._edid_cache:
-            self._edid_cache[output.name] = wlr.read_edid(output.name)
+            self._edid_cache[output.name] = read_edid(output.name)
         edid = self._edid_cache[output.name]
         if edid is None:
             self._set_row("hdr", "Unknown", dim=True)

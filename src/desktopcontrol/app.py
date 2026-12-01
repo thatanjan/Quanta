@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from .core.util import data_dir
-from .ui.window import MainWindow
+from .features.registry import FEATURES
+from .shared.core.paths import data_dir
+from .shared.ui.window import MainWindow
 
 
 class DesktopControlApp(Adw.Application):
@@ -38,7 +39,7 @@ class DesktopControlApp(Adw.Application):
             active.present()
             return
 
-        window = MainWindow(application=self)
+        window = MainWindow(FEATURES, application=self)
         window.present()
 
     def _setup_actions(self) -> None:

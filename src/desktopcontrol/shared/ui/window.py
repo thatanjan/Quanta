@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Iterable
+
 from gi.repository import Adw, Gio, GObject, Gtk
 
-from .monitor_page import MonitorControlPage
+from .feature import Feature
 
 
 def _build_menu() -> Gio.MenuModel:
@@ -18,10 +20,13 @@ def _build_menu() -> Gio.MenuModel:
 
 
 class MainWindow(Adw.ApplicationWindow):
-    """Window shell. Each subsystem (monitor, later bluetooth/wifi) is one
-    sidebar row + one page in the view stack."""
+    """Window shell. Each feature is one sidebar row + one page in the view stack.
 
-    def __init__(self, **kwargs) -> None:
+    The feature list is passed in (the app supplies it from the registry), so
+    this module never imports ``desktopcontrol.features``.
+    """
+
+    def __init__(self, features: Iterable[Feature], **kwargs) -> None:
         """Build the sidebar, page stack, header bars and toast overlay."""
         super().__init__(**kwargs)
         self.set_title("Desktop-Control")
@@ -33,9 +38,12 @@ class MainWindow(Adw.ApplicationWindow):
             sidebar_width_fraction=0.25,
         )
 
+        ordered = sorted(features, key=lambda f: f.order)
+
         # --- page stack (content side) ---
         self._view_stack = Adw.ViewStack()
-        self._view_stack.add_titled(MonitorControlPage(), "monitor", "Monitor Control")
+        for feature in ordered:
+            self._view_stack.add_titled(feature.build_page(), feature.id, feature.title)
 
         # --- sidebar ---
         nav_list = Gtk.ListBox(css_classes=["navigation"])
@@ -45,17 +53,25 @@ class MainWindow(Adw.ApplicationWindow):
         nav_list.set_margin_end(6)
         nav_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
 
-        monitor_row_box = Gtk.Box(
-            spacing=12, margin_top=6, margin_bottom=6, margin_start=12, margin_end=12
-        )
-        monitor_row_box.append(Gtk.Image(icon_name="video-display-symbolic"))
-        monitor_row_box.append(Gtk.Label(label="Monitor Control", xalign=0))
-        monitor_row = Gtk.ListBoxRow(child=monitor_row_box)
-        # The row name doubles as the view-stack page name (see _on_row_selected).
-        monitor_row.set_name("monitor")
-        nav_list.append(monitor_row)
+        first_row = None
+        for feature in ordered:
+            row_box = Gtk.Box(
+                spacing=12,
+                margin_top=6,
+                margin_bottom=6,
+                margin_start=12,
+                margin_end=12,
+            )
+            row_box.append(Gtk.Image(icon_name=feature.icon))
+            row_box.append(Gtk.Label(label=feature.title, xalign=0))
+            row = Gtk.ListBoxRow(child=row_box)
+            # The row name doubles as the view-stack page name (see _on_row_selected).
+            row.set_name(feature.id)
+            nav_list.append(row)
+            first_row = first_row or row
         nav_list.connect("row-selected", self._on_row_selected)
-        nav_list.select_row(monitor_row)
+        if first_row is not None:
+            nav_list.select_row(first_row)
 
         sidebar_bar = Adw.HeaderBar()
         sidebar_bar.set_title_widget(Adw.WindowTitle(title="Desktop-Control"))

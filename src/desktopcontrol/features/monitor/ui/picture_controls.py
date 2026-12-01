@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from gi.repository import Adw, GLib, Gtk
 
+from ....shared.ui.async_ import background
 from ..backend import ddc, presets
-from ._async import background
 from .layout_canvas import MIN_LAYOUT_W
 
 

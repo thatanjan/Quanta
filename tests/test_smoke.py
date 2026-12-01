@@ -9,8 +9,9 @@ def test_imports():
     """Every package module imports without a display."""
     import desktopcontrol  # noqa: F401
     from desktopcontrol import app, main  # noqa: F401
-    from desktopcontrol.core import util  # noqa: F401
-    from desktopcontrol.ui import window  # noqa: F401
+    from desktopcontrol.shared.core import paths, util  # noqa: F401
+    from desktopcontrol.shared.ui import window  # noqa: F401
+    from desktopcontrol.features import registry  # noqa: F401
 
 
 def test_no_ui_xml_left():
@@ -21,7 +22,7 @@ def test_no_ui_xml_left():
 def test_util_data_dir():
     """data_dir() finds the icons directory in a source checkout."""
     pytest.importorskip("gi")
-    from desktopcontrol.core.util import data_dir
+    from desktopcontrol.shared.core.paths import data_dir
 
     assert (data_dir() / "icons").is_dir()
 
