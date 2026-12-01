@@ -15,6 +15,13 @@
       "skillPath": "skills/code-comments/SKILL.md",
       "computedHash": "6fa54bb53723531fe4810051b3ece6de1ee7a93ec176c8ce816da26a17b09379"
     },
+    "create-readme": {
+      "source": "github/awesome-copilot",
+      "commit": "c6c7ee0fccacd621aa968a4aa2a486caafe6e794",
+      "sourceType": "github",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953"
+    },
     "documentation": {
       "source": "anthropics/knowledge-work-plugins",
       "commit": "0f9465302d18cc503f46846404d270678dc2e971",
