@@ -28,9 +28,14 @@ class MonitorControlPage(Gtk.Box):
         outer_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.append(outer_scroll)
 
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
-                        margin_top=12, margin_bottom=24,
-                        margin_start=24, margin_end=24)
+        inner = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=18,
+            margin_top=12,
+            margin_bottom=24,
+            margin_start=24,
+            margin_end=24,
+        )
         outer_scroll.set_child(inner)
 
         self._canvas = LayoutCanvas()
@@ -50,7 +55,7 @@ class MonitorControlPage(Gtk.Box):
         group = Adw.PreferencesGroup(
             title="Display Layout",
             description="Monitor arrangement from wlr-randr. "
-                        "Click a monitor to inspect it. Ctrl+scroll to zoom.",
+            "Click a monitor to inspect it. Ctrl+scroll to zoom.",
         )
 
         controls = Gtk.Box(spacing=6)

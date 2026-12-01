@@ -15,8 +15,12 @@ APP_ID = "io.github.desktopcontrol"
 
 def main() -> int:
     """Parse CLI arguments and run the application; returns the exit code."""
-    parser = argparse.ArgumentParser(prog="desktop-control", description="desktop-control")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser = argparse.ArgumentParser(
+        prog="desktop-control", description="desktop-control"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     parser.add_argument(
         "--app-id",
         default=APP_ID,

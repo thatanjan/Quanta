@@ -35,8 +35,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         # --- page stack (content side) ---
         self._view_stack = Adw.ViewStack()
-        self._view_stack.add_titled(MonitorControlPage(), "monitor",
-                                    "Monitor Control")
+        self._view_stack.add_titled(MonitorControlPage(), "monitor", "Monitor Control")
 
         # --- sidebar ---
         nav_list = Gtk.ListBox(css_classes=["navigation"])
@@ -46,8 +45,9 @@ class MainWindow(Adw.ApplicationWindow):
         nav_list.set_margin_end(6)
         nav_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
 
-        monitor_row_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6,
-                                  margin_start=12, margin_end=12)
+        monitor_row_box = Gtk.Box(
+            spacing=12, margin_top=6, margin_bottom=6, margin_start=12, margin_end=12
+        )
         monitor_row_box.append(Gtk.Image(icon_name="video-display-symbolic"))
         monitor_row_box.append(Gtk.Label(label="Monitor Control", xalign=0))
         monitor_row = Gtk.ListBoxRow(child=monitor_row_box)
@@ -67,10 +67,13 @@ class MainWindow(Adw.ApplicationWindow):
         split.set_sidebar(sidebar_toolbar)
 
         content_bar = Adw.HeaderBar()
-        toggle = Gtk.ToggleButton(icon_name="sidebar-show-symbolic",
-                                  tooltip_text="Toggle sidebar")
+        toggle = Gtk.ToggleButton(
+            icon_name="sidebar-show-symbolic", tooltip_text="Toggle sidebar"
+        )
         split.bind_property(
-            "show-sidebar", toggle, "active",
+            "show-sidebar",
+            toggle,
+            "active",
             GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
         )
         content_bar.pack_start(toggle)

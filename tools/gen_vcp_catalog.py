@@ -16,6 +16,7 @@ Outputs:
 JSON over a Python literal: plain data, no import side effects, readable
 by any tool.
 """
+
 from __future__ import annotations
 
 import datetime
@@ -54,13 +55,16 @@ def parse_vcpinfo(text: str) -> list[dict]:
         if line.startswith("VCP code "):
             flush()
             m = re.match(r"VCP code ([0-9A-Fa-f]{2}): (.*)", line)
-            cur, desc_lines = {
-                "code": f"0x{m.group(1).upper()}",
-                "name": m.group(2).strip(),
-                "mccs_versions": [],
-                "feature_subsets": [],
-                "attributes": [],
-            }, []
+            cur, desc_lines = (
+                {
+                    "code": f"0x{m.group(1).upper()}",
+                    "name": m.group(2).strip(),
+                    "mccs_versions": [],
+                    "feature_subsets": [],
+                    "attributes": [],
+                },
+                [],
+            )
         elif cur is None:
             continue
         elif line.strip().startswith("MCCS versions:"):
@@ -70,10 +74,14 @@ def parse_vcpinfo(text: str) -> list[dict]:
         elif "Attributes" in line and line.strip().startswith("Attributes"):
             ver_m = re.search(r"Attributes \(v([\d.]+)\):", line)
             rw, kind, detail = _split_attrs(line.split(":", 1)[1])
-            cur["attributes"].append({
-                "version": f"v{ver_m.group(1)}" if ver_m else None,
-                "rw": rw, "kind": kind, "detail": detail,
-            })
+            cur["attributes"].append(
+                {
+                    "version": f"v{ver_m.group(1)}" if ver_m else None,
+                    "rw": rw,
+                    "kind": kind,
+                    "detail": detail,
+                }
+            )
         elif line.startswith("   "):
             desc_lines.append(line.strip())
     flush()
@@ -112,8 +120,9 @@ def parse_getvcp_all(text: str) -> list[dict]:
         rec: dict = {"code": code, "name": name, "raw": rest}
         c = _CONT_RE.search(rest)
         if c:
-            rec.update(continuous=True, current=int(c.group(1)),
-                       maximum=int(c.group(2)))
+            rec.update(
+                continuous=True, current=int(c.group(1)), maximum=int(c.group(2))
+            )
         else:
             rec["continuous"] = False
         out.append(rec)
@@ -154,30 +163,43 @@ def main() -> None:
 
     catalog = parse_vcpinfo(run(["ddcutil", "vcpinfo"]))
     (OUT_DIR / "vcp_catalog.json").write_text(
-        json.dumps({
-            "source": "ddcutil vcpinfo",
-            "ddcutil": version,
-            "generated": now,
-            "codes": catalog,
-        }, indent=2) + "\n")
+        json.dumps(
+            {
+                "source": "ddcutil vcpinfo",
+                "ddcutil": version,
+                "generated": now,
+                "codes": catalog,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
     monitors = []
     for disp in parse_detect(run(["ddcutil", "detect"])):
-        values = parse_getvcp_all(run(
-            ["ddcutil", "-d", str(disp["display"]), "getvcp", "all"]))
-        monitors.append({**disp,
-                         "connector": connector_map().get(disp["busnum"]),
-                         "values": values})
+        values = parse_getvcp_all(
+            run(["ddcutil", "-d", str(disp["display"]), "getvcp", "all"])
+        )
+        monitors.append(
+            {**disp, "connector": connector_map().get(disp["busnum"]), "values": values}
+        )
     (OUT_DIR / "vcp_monitors.json").write_text(
-        json.dumps({
-            "source": "ddcutil getvcp all",
-            "ddcutil": version,
-            "generated": now,
-            "monitors": monitors,
-        }, indent=2) + "\n")
+        json.dumps(
+            {
+                "source": "ddcutil getvcp all",
+                "ddcutil": version,
+                "generated": now,
+                "monitors": monitors,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
-    print(f"catalog: {len(catalog)} codes; "
-          f"monitors: {[(m['connector'], len(m['values'])) for m in monitors]}")
+    print(
+        f"catalog: {len(catalog)} codes; "
+        f"monitors: {[(m['connector'], len(m['values'])) for m in monitors]}"
+    )
 
 
 if __name__ == "__main__":

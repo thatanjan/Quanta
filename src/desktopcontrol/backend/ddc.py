@@ -53,8 +53,12 @@ def _popen(args: list[str], timeout: int) -> subprocess.CompletedProcess | None:
     """
     global _proc
     try:
-        proc = subprocess.Popen(["ddcutil", *args], stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, text=True)
+        proc = subprocess.Popen(
+            ["ddcutil", *args],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
     except OSError:
         return None
     _proc = proc
@@ -131,7 +135,8 @@ def get_color_preset(display: int) -> int | None:
     Handles both "(0x05)" and "sl=0x06" readback forms.
     """
     m = _COLOR_CUR_RE.search(
-        _run(["--display", str(display), "getvcp", COLOR_PRESET_CODE]))
+        _run(["--display", str(display), "getvcp", COLOR_PRESET_CODE])
+    )
     return int(m.group(1), 16) if m else None
 
 

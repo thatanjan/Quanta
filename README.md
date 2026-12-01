@@ -4,7 +4,7 @@ A native Wayland Linux app scaffold: **Python + GTK 4 + libadwaita** (PyGObject)
 
 ## Requirements
 
-A Linux system with a Wayland session and these *system* packages (not pip):
+A Linux system with a Wayland session and these *system* packages (not PyPI):
 
 | Distro | Packages |
 |---|---|
@@ -22,8 +22,8 @@ A Linux system with a Wayland session and these *system* packages (not pip):
 Or manually:
 
 ```bash
-python3 -m venv --system-site-packages .venv   # system-site-packages: PyGObject lives on the system
-.venv/bin/pip install -e ".[dev]"
+uv venv --system-site-packages .venv   # system-site-packages: PyGObject lives on the system
+uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/python -m desktopcontrol
 ```
 

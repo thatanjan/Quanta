@@ -34,8 +34,11 @@ class LayoutCanvas(Gtk.DrawingArea):
     "output-selected" with the wlr.Output)."""
 
     __gsignals__ = {
-        "output-selected": (GObject.SignalFlags.RUN_FIRST, None,
-                            (GObject.TYPE_PYOBJECT,)),
+        "output-selected": (
+            GObject.SignalFlags.RUN_FIRST,
+            None,
+            (GObject.TYPE_PYOBJECT,),
+        ),
     }
 
     def __init__(self) -> None:
@@ -53,7 +56,6 @@ class LayoutCanvas(Gtk.DrawingArea):
         self._user_zoomed = False  # manual zoom disables auto-refit on resize
         self._fit_width = 0.0
         self.set_draw_func(self._draw)
-
 
         ctrl = Gtk.EventControllerScroll.new(
             Gtk.EventControllerScrollFlags.VERTICAL,
@@ -76,7 +78,8 @@ class LayoutCanvas(Gtk.DrawingArea):
         self._needs_fit = True
         # Default selection: leftmost (topmost on tie), like reading order.
         self._selected = min(
-            self._outputs, key=lambda o: (o.position[0], o.position[1]),
+            self._outputs,
+            key=lambda o: (o.position[0], o.position[1]),
             default=None,
         )
         self._recalc()
@@ -127,8 +130,14 @@ class LayoutCanvas(Gtk.DrawingArea):
         for o in self._outputs:
             x, y = o.position
             w, h = o.current.width, o.current.height
-            if o.transform in ("90", "270", "left", "right",
-                               "flipped-90", "flipped-270"):
+            if o.transform in (
+                "90",
+                "270",
+                "left",
+                "right",
+                "flipped-90",
+                "flipped-270",
+            ):
                 w, h = h, w
             rects.append((x, y, w, h))
         minx = min(r[0] for r in rects)
@@ -195,17 +204,20 @@ class LayoutCanvas(Gtk.DrawingArea):
 
         box = self._bbox()
         if box is None:
-            self._draw_message(cr, width, height,
-                               self._error or "No monitors detected.", fg)
+            self._draw_message(
+                cr, width, height, self._error or "No monitors detected.", fg
+            )
             return
 
-        if self._needs_fit or (not self._user_zoomed
-                               and abs(width - self._fit_width) > 2.0):
+        if self._needs_fit or (
+            not self._user_zoomed and abs(width - self._fit_width) > 2.0
+        ):
             avail_w = max(width, 1.0) - 2 * _PAD
             avail_h = max(height, 1.0) - 2 * _PAD
             if avail_w > 0 and avail_h > 0:
-                self._zoom = min(_MAX_ZOOM, max(
-                    _MIN_ZOOM, min(avail_w / box[2], avail_h / box[3])))
+                self._zoom = min(
+                    _MAX_ZOOM, max(_MIN_ZOOM, min(avail_w / box[2], avail_h / box[3]))
+                )
                 self._fit_width = width
             self._needs_fit = False
             self._recalc()
@@ -244,8 +256,10 @@ class LayoutCanvas(Gtk.DrawingArea):
             lines = [
                 (o.display_name, "Sans 10"),
                 (o.name, "Sans 8"),
-                (f"{o.current.width}×{o.current.height} @ {o.current.refresh:.0f} Hz",
-                 "Sans 8"),
+                (
+                    f"{o.current.width}×{o.current.height} @ {o.current.refresh:.0f} Hz",
+                    "Sans 8",
+                ),
             ]
             widths, heights = [], []
             for text, font in lines:

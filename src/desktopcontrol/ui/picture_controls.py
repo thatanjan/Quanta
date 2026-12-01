@@ -35,16 +35,19 @@ class PictureControls(Gtk.Box):
         body.append(title)
 
         self._picture_group = Adw.PreferencesGroup(
-            description="Detecting monitors with ddcutil…")
+            description="Detecting monitors with ddcutil…"
+        )
         for feat in ddc.FEATURES:
             row = Adw.ActionRow(title=feat.label)
             row.set_activatable(False)
             row.set_sensitive(False)
             # Range is set from the monitor's own max value once read.
-            adj = Gtk.Adjustment(lower=0, upper=100,
-                                 step_increment=1, page_increment=10)
-            scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL,
-                              adjustment=adj, draw_value=False)
+            adj = Gtk.Adjustment(
+                lower=0, upper=100, step_increment=1, page_increment=10
+            )
+            scale = Gtk.Scale(
+                orientation=Gtk.Orientation.HORIZONTAL, adjustment=adj, draw_value=False
+            )
             scale.set_size_request(260, -1)
             scale.set_valign(Gtk.Align.CENTER)
             spin = Gtk.SpinButton(adjustment=adj, digits=0)
@@ -83,8 +86,7 @@ class PictureControls(Gtk.Box):
         if self._selected_connector is not None:
             self.select(self._selected_connector)
         else:
-            self._picture_group.set_description(
-                "Select a monitor in the layout above.")
+            self._picture_group.set_description("Select a monitor in the layout above.")
 
     def select(self, connector: str) -> None:
         """Point the controls at one connector and read its values."""
@@ -105,11 +107,11 @@ class PictureControls(Gtk.Box):
         display = self._displays.get(connector)
         if display is None:
             self._picture_group.set_description(
-                f"No DDC/CI display found for {connector}.")
+                f"No DDC/CI display found for {connector}."
+            )
             return
         self._ddc_display = display
-        self._picture_group.set_description(
-            f"DDC/CI display {display} ({connector}).")
+        self._picture_group.set_description(f"DDC/CI display {display} ({connector}).")
         # Kill any straggler from the previous monitor (e.g. a hung
         # capabilities dump) so it cannot block these reads.
         ddc.cancel()
@@ -119,8 +121,9 @@ class PictureControls(Gtk.Box):
 
         background(work, lambda values: self._on_ddc_values(generation, values))
 
-    def _on_ddc_values(self, generation: int,
-                       values: dict[str, tuple[int, int] | None]) -> None:
+    def _on_ddc_values(
+        self, generation: int, values: dict[str, tuple[int, int] | None]
+    ) -> None:
         """Apply (current, max) read from the monitor; ignore stale results.
 
         Sliders are ready now; the slow capabilities dump (gamma/color
@@ -153,17 +156,23 @@ class PictureControls(Gtk.Box):
 
         background(read_presets, lambda r: self._on_presets(generation, *r))
 
-    def _on_presets(self, generation: int, gamma_cur: int | None,
-                    color_cur: int | None, gamma_presets: list[int],
-                    color_presets: list[tuple[int, str]]) -> None:
+    def _on_presets(
+        self,
+        generation: int,
+        gamma_cur: int | None,
+        color_cur: int | None,
+        gamma_presets: list[int],
+        color_presets: list[tuple[int, str]],
+    ) -> None:
         """Hand the single capabilities read's presets to the dropdowns."""
         if generation != self._ddc_generation:
             return
         self._on_gamma_values(generation, gamma_presets, gamma_cur)
         self._on_color_values(generation, color_presets, color_cur)
 
-    def _on_gamma_values(self, generation: int, presets: list[int],
-                         current: int | None) -> None:
+    def _on_gamma_values(
+        self, generation: int, presets: list[int], current: int | None
+    ) -> None:
         """Fill the gamma dropdown with the monitor's presets 1..N and
         select the current one. Disabled when presets or value are missing."""
         if generation != self._ddc_generation:
@@ -192,10 +201,12 @@ class PictureControls(Gtk.Box):
         if old is not None:
             GLib.source_remove(old)
         self._ddc_timers[ddc.GAMMA_CODE] = GLib.timeout_add(
-            300, self._apply_ddc, ddc.GAMMA_CODE, self._gamma_values[index])
+            300, self._apply_ddc, ddc.GAMMA_CODE, self._gamma_values[index]
+        )
 
-    def _on_color_values(self, generation: int, presets: list[tuple[int, str]],
-                         current: int | None) -> None:
+    def _on_color_values(
+        self, generation: int, presets: list[tuple[int, str]], current: int | None
+    ) -> None:
         """Fill the color-temperature dropdown with the monitor's presets
         (minus "user" entries) and select the current one. Disabled when
         presets or the current value are missing."""
@@ -226,8 +237,8 @@ class PictureControls(Gtk.Box):
         if old is not None:
             GLib.source_remove(old)
         self._ddc_timers[ddc.COLOR_PRESET_CODE] = GLib.timeout_add(
-            300, self._apply_ddc, ddc.COLOR_PRESET_CODE,
-            self._color_values[index][0])
+            300, self._apply_ddc, ddc.COLOR_PRESET_CODE, self._color_values[index][0]
+        )
 
     def _on_ddc_changed(self, adj: Gtk.Adjustment, feat: ddc.Feature) -> None:
         """Slider or spin changed: debounce, then write to the monitor."""
@@ -238,7 +249,8 @@ class PictureControls(Gtk.Box):
             GLib.source_remove(old)
         value = int(round(adj.get_value()))
         self._ddc_timers[feat.code] = GLib.timeout_add(
-            300, self._apply_ddc, feat.code, value)
+            300, self._apply_ddc, feat.code, value
+        )
 
     def _apply_ddc(self, code: str, value: int) -> bool:
         """Debounce timer fired: write one VCP value off the main loop."""
@@ -246,8 +258,10 @@ class PictureControls(Gtk.Box):
         display = self._ddc_display
         if display is None:
             return GLib.SOURCE_REMOVE
-        background(lambda: ddc.set_value(display, code, value),
-                   lambda ok: self._on_ddc_written(code, ok))
+        background(
+            lambda: ddc.set_value(display, code, value),
+            lambda ok: self._on_ddc_written(code, ok),
+        )
         return GLib.SOURCE_REMOVE
 
     def _on_ddc_written(self, code: str, ok: bool) -> None:
@@ -257,4 +271,5 @@ class PictureControls(Gtk.Box):
             names[ddc.GAMMA_CODE] = "Gamma"
             names[ddc.COLOR_PRESET_CODE] = "Color Temperature"
             self._picture_group.set_description(
-                f"Writing {names.get(code, code)} failed (ddcutil setvcp).")
+                f"Writing {names.get(code, code)} failed (ddcutil setvcp)."
+            )

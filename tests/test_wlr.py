@@ -2,7 +2,7 @@
 
 from desktopcontrol.backend import wlr
 
-SAMPLE = '''\
+SAMPLE = """\
 DP-1 "GIGA-BYTE TECHNOLOGY CO., LTD. GS32Q 23482B600056 (DP-1)"
   Make: GIGA-BYTE TECHNOLOGY CO., LTD.
   Model: GS32Q
@@ -24,7 +24,7 @@ HDMI-A-1 "BNQ BenQ GW2490 ETY5R00428SL0 (HDMI-A-1)"
   Position: 0,0
   Transform: normal
   Scale: 1.000000
-'''
+"""
 
 
 def test_parse_basic():
@@ -83,6 +83,7 @@ def test_parse_json():
 def test_parse_json_adaptive_sync_missing():
     """Absent adaptive_sync key means unsupported, not off."""
     import json as _json
+
     data = _json.loads(SAMPLE_JSON)
     del data[0]["adaptive_sync"]
     assert wlr.parse_json(_json.dumps(data))[0].adaptive_sync is None

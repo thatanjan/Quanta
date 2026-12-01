@@ -3,6 +3,7 @@
 Parses `wlr-randr` stdout into Output dataclasses. Fetch is async via
 Gio.Subprocess so the UI never blocks.
 """
+
 from __future__ import annotations
 
 import glob
@@ -82,12 +83,12 @@ def parse(text: str) -> list[Output]:
             cur.enabled = s[8:].strip() == "yes"
         elif s.startswith("Modes:"):
             pass
-        elif (m := _MODE_RE.match(s)):
+        elif m := _MODE_RE.match(s):
             mode = Mode(int(m.group(1)), int(m.group(2)), float(m.group(3)))
             cur.modes.append(mode)
             flags = set()
             if "(" in s and s.endswith(")"):
-                flags = {f.strip() for f in s[s.index("(") + 1:-1].split(",")}
+                flags = {f.strip() for f in s[s.index("(") + 1 : -1].split(",")}
             if "current" in flags:
                 cur.current = mode
             if "preferred" in flags:
@@ -201,9 +202,7 @@ def _parse_edid(data: bytes) -> dict:
     return info
 
 
-def fetch_outputs_async(
-    callback: Callable[[list[Output], str | None], None]
-) -> None:
+def fetch_outputs_async(callback: Callable[[list[Output], str | None], None]) -> None:
     """Run wlr-randr asynchronously. Calls callback(outputs, error)."""
 
     def _done(proc: Gio.Subprocess, result) -> None:
@@ -214,7 +213,9 @@ def fetch_outputs_async(
             callback([], str(e))
             return
         if not ok or proc.get_exit_status() != 0:
-            callback([], "wlr-randr failed; is it installed and running on wlroots/Hyprland?")
+            callback(
+                [], "wlr-randr failed; is it installed and running on wlroots/Hyprland?"
+            )
             return
         try:
             callback(parse_json(stdout or ""), None)

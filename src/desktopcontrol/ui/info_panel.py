@@ -39,8 +39,9 @@ class InfoPanel(Gtk.Box):
         title.add_css_class("heading")
         title.add_css_class("h4")
         desc = Gtk.Label(xalign=0)
-        desc.set_label("Static panel details from wlr-randr and EDID "
-                       "(not changeable via DDC).")
+        desc.set_label(
+            "Static panel details from wlr-randr and EDID (not changeable via DDC)."
+        )
         desc.set_wrap(True)
         desc.add_css_class("body")
         desc.add_css_class("dimmed")
@@ -89,7 +90,7 @@ class InfoPanel(Gtk.Box):
             diag = math.hypot(pw, ph) / 25.4
             self._set_row(
                 "panel",
-                f"{pw}×{ph} mm · {diag:.1f}\" · {aspect_ratio(cur.width, cur.height)}",
+                f'{pw}×{ph} mm · {diag:.1f}" · {aspect_ratio(cur.width, cur.height)}',
             )
         else:
             self._set_row("panel", "Unknown", dim=True)
