@@ -7,6 +7,13 @@
       "sourceType": "github",
       "skillPath": "skills/caveman-commit/SKILL.md",
       "computedHash": "2c1472fb59eedd3cfba0b6512dc470a00287343ade421db55c21a6fb52afbe86"
+    },
+    "code-comments": {
+      "source": "StreamOfRon/agent-skills",
+      "commit": "01c90b37227c279931bfad57cb6e2d2b0c2779b1",
+      "sourceType": "github",
+      "skillPath": "skills/code-comments/SKILL.md",
+      "computedHash": "6fa54bb53723531fe4810051b3ece6de1ee7a93ec176c8ce816da26a17b09379"
     }
   }
 }
