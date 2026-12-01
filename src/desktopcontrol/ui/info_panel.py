@@ -8,6 +8,7 @@ from gi.repository import Adw, Gtk, Pango
 
 from ..backend import wlr
 from ..core.util import aspect_ratio
+from .layout_canvas import MIN_LAYOUT_W
 
 _INFO_ROWS = (
     ("connection", "Connection"),
@@ -29,6 +30,10 @@ class InfoPanel(Gtk.Box):
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self._edid_cache: dict[str, dict | None] = {}
+        # Header and columns share one clamp so they align with the layout card.
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        # Clamp sizes its child by natural width: match the layout card's floor.
+        body.set_size_request(int(MIN_LAYOUT_W), -1)
 
         title = Gtk.Label(label="Monitor Information", xalign=0)
         title.add_css_class("heading")
@@ -39,8 +44,8 @@ class InfoPanel(Gtk.Box):
         desc.set_wrap(True)
         desc.add_css_class("body")
         desc.add_css_class("dimmed")
-        self.append(title)
-        self.append(desc)
+        body.append(title)
+        body.append(desc)
 
         # AdwPreferencesGroup columns-maximum needs libadwaita 1.8; we are
         # on 1.10 typelib without it, so split rows into two plain groups.
@@ -61,8 +66,9 @@ class InfoPanel(Gtk.Box):
                 self._rows[key] = (row, value)
                 col_group.add(row)
             columns.append(col_group)
-        clamp = Adw.Clamp(maximum_size=1400)
-        clamp.set_child(columns)
+        body.append(columns)
+        clamp = Adw.Clamp(maximum_size=1400, tightening_threshold=0)
+        clamp.set_child(body)
         self.append(clamp)
 
     def set_output(self, output: wlr.Output) -> None:

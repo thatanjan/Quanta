@@ -20,9 +20,6 @@ _CONNECTOR_RE = re.compile(r"DRM_connector:\s+card\d+-(\S+)")
 _VALUE_RE = re.compile(r"current value =\s*(\d+),\s*max value =\s*(\d+)")
 _GAMMA_SL_RE = re.compile(r"sl=0x([0-9A-Fa-f]{2})")
 _COLOR_CUR_RE = re.compile(r"(?:\(0x|sl=0x)([0-9A-Fa-f]{2})")
-_FEATURE_RE = re.compile(r"^\s*Feature:\s*(\S+)")
-_DESCRIPTOR_RE = re.compile(r"descriptor:\s*((?:[0-9A-Fa-f]{2}\s*)+)")
-_PRESET_VALUE_RE = re.compile(r"^\s+([0-9A-Fa-f]{2}):\s+(.+?)\s*$")
 
 GAMMA_CODE = "0x72"
 COLOR_PRESET_CODE = "0x14"
@@ -123,8 +120,7 @@ def get_gamma(display: int) -> int | None:
 def capabilities(display: int) -> str:
     """Raw `ddcutil capabilities` output for one display, or "".
 
-    Fetched once per selection and shared by gamma_presets_from and
-    color_presets_from so the slow dump is not run twice.
+    Raw dump only; see presets.get() for the cached parse.
     """
     return _run(["--display", str(display), "capabilities"], timeout=30)
 
@@ -137,44 +133,6 @@ def get_color_preset(display: int) -> int | None:
     m = _COLOR_CUR_RE.search(
         _run(["--display", str(display), "getvcp", COLOR_PRESET_CODE]))
     return int(m.group(1), 16) if m else None
-
-
-def gamma_presets_from(caps: str) -> list[int]:
-    """Gamma preset SL bytes from a capabilities dump, in listed order.
-
-    Read from the feature 72 descriptor. Empty list when absent.
-    """
-    in_gamma = False
-    for line in caps.splitlines():
-        m = _FEATURE_RE.match(line)
-        if m:
-            in_gamma = m.group(1).upper() == "72"
-            continue
-        if in_gamma:
-            d = _DESCRIPTOR_RE.search(line)
-            if d:
-                return [int(t, 16) for t in d.group(1).split()]
-    return []
-
-
-def color_presets_from(caps: str) -> list[tuple[int, str]]:
-    """Color preset (SL byte, label) pairs from a capabilities dump,
-    minus the "user" entries. Empty list when absent."""
-    in_feature = False
-    result: list[tuple[int, str]] = []
-    for line in caps.splitlines():
-        m = _FEATURE_RE.match(line)
-        if m:
-            in_feature = m.group(1).upper() == "14"
-            continue
-        if not in_feature:
-            continue
-        v = _PRESET_VALUE_RE.match(line)
-        if v:
-            label = v.group(2).strip()
-            if "user" not in label.lower():
-                result.append((int(v.group(1), 16), label))
-    return result
 
 
 def set_value(display: int, code: str, value: int) -> bool:

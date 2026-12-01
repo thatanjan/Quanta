@@ -12,6 +12,8 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GObject, Gtk, Pango, PangoCairo  # noqa: E402
 
 _PAD = 28.0
+# Screen-px gap between monitor rectangles (not scaled by zoom).
+_GAP = 8.0
 _MIN_ZOOM = 0.02
 _MAX_ZOOM = 2.0
 # AdwClamp only caps, never stretches: the canvas must request a wide
@@ -51,6 +53,7 @@ class LayoutCanvas(Gtk.DrawingArea):
         self._user_zoomed = False  # manual zoom disables auto-refit on resize
         self._fit_width = 0.0
         self.set_draw_func(self._draw)
+
 
         ctrl = Gtk.EventControllerScroll.new(
             Gtk.EventControllerScrollFlags.VERTICAL,
@@ -219,6 +222,11 @@ class LayoutCanvas(Gtk.DrawingArea):
             y = oy + (o.position[1] - miny) * self._zoom
             w = o.current.width * self._zoom
             h = o.current.height * self._zoom
+            # Inset by half the gap per side so neighbours sit _GAP px apart.
+            x += _GAP / 2.0
+            y += _GAP / 2.0
+            w -= _GAP
+            h -= _GAP
             self._hit_rects.append((o, x, y, w, h))
 
             # rectangle
@@ -227,7 +235,7 @@ class LayoutCanvas(Gtk.DrawingArea):
             cr.rectangle(x, y, w, h)
             cr.fill_preserve()
             if o is self._selected:
-                _rgba(cr, accent_fg.red, accent_fg.green, accent_fg.blue, 1.0)
+                _rgba(cr, fg.red, fg.green, fg.blue, 1.0)
             else:
                 _rgba(cr, accent.red, accent.green, accent.blue, 1.0)
             cr.stroke()

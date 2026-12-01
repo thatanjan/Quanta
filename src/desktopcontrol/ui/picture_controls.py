@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from gi.repository import Adw, GLib, Gtk
 
-from ..backend import ddc
+from ..backend import ddc, presets
 from ._async import background
+from .layout_canvas import MIN_LAYOUT_W
 
 
 class PictureControls(Gtk.Box):
@@ -14,6 +15,10 @@ class PictureControls(Gtk.Box):
 
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        # Header and group share one clamp so they align with the layout card.
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        # Clamp sizes its child by natural width: match the layout card's floor.
+        body.set_size_request(int(MIN_LAYOUT_W), -1)
 
         self._displays: dict[str, int] | None = None
         self._selected_connector: str | None = None
@@ -27,7 +32,7 @@ class PictureControls(Gtk.Box):
         title = Gtk.Label(label="Picture Controls", xalign=0)
         title.add_css_class("heading")
         title.add_css_class("h4")
-        self.append(title)
+        body.append(title)
 
         self._picture_group = Adw.PreferencesGroup(
             description="Detecting monitors with ddcutil…")
@@ -67,8 +72,9 @@ class PictureControls(Gtk.Box):
         self._color_row.connect("notify::selected", self._on_color_selected)
         self._picture_group.add(self._color_row)
 
-        clamp = Adw.Clamp(maximum_size=1400)
-        clamp.set_child(self._picture_group)
+        body.append(self._picture_group)
+        clamp = Adw.Clamp(maximum_size=1400, tightening_threshold=0)
+        clamp.set_child(body)
         self.append(clamp)
 
     def set_displays(self, displays: dict[str, int]) -> None:
@@ -142,9 +148,8 @@ class PictureControls(Gtk.Box):
         def read_presets() -> tuple:
             gamma_cur = ddc.get_gamma(display)
             color_cur = ddc.get_color_preset(display)
-            caps = ddc.capabilities(display)
-            return (gamma_cur, color_cur,
-                    ddc.gamma_presets_from(caps), ddc.color_presets_from(caps))
+            gamma_presets, color_presets = presets.get(display)
+            return (gamma_cur, color_cur, gamma_presets, color_presets)
 
         background(read_presets, lambda r: self._on_presets(generation, *r))
 
