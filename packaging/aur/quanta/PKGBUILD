@@ -1,0 +1,52 @@
+# Maintainer: anjan
+# Builds quanta from the tagged source tarball.
+
+pkgname=quanta
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Native Wayland control center built with GTK 4 and libadwaita"
+arch=('any')
+url="https://github.com/thatanjan/display-mon"
+license=('MIT')
+depends=(
+  'python'
+  'python-gobject'
+  'gtk4'
+  'libadwaita'
+  'wlr-randr'
+)
+optdepends=(
+  'ddcutil: DDC/CI brightness, contrast and picture presets'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+conflicts=('quanta-bin' 'quanta-git')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP') # replace with real checksum: updpkgsums
+
+build() {
+  cd "$srcdir/display-mon-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$srcdir/display-mon-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm644 LICENSE \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 data/applications/io.github.quanta.desktop \
+    -t "$pkgdir/usr/share/applications/"
+  install -Dm644 data/icons/hicolor/scalable/apps/io.github.quanta.svg \
+    -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+
+  # paths.data_dir() falls back to <prefix>/share/quanta when the app is
+  # installed as a package, so the icon search path must exist there.
+  install -d "$pkgdir/usr/share/quanta"
+  cp -a data/icons "$pkgdir/usr/share/quanta/"
+}
