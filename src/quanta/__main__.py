@@ -1,4 +1,4 @@
-"""Allow ``python -m desktopcontrol``."""
+"""Allow ``python -m quanta``."""
 
 import sys
 

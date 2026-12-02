@@ -8,7 +8,7 @@ Read [architecture.md](architecture.md) first if you are new to the layers.
 
 ### Add a new feature (for example, Wi-Fi)
 
-1. Create `src/desktopcontrol/features/wifi/` with `core/`, `backend/`,
+1. Create `src/quanta/features/wifi/` with `core/`, `backend/`,
    `ui/` subfolders (each with an empty `__init__.py`).
 2. Write the widgets in `ui/`, hardware calls in `backend/`, parsing in
    `core/`. Follow the layer rules.
@@ -82,19 +82,19 @@ Nothing in `shell/` or `shared/` changes.
 - **Where:** `APP_ID` in `main.py`. The `--app-id` flag overrides it for a
   dev instance.
 - **Also:** the icon file must match the ID
-  (`data/icons/.../io.github.desktopcontrol.svg`). `app._on_about` calls
-  `set_application_icon("io.github.desktopcontrol")`. Update that call too.
+  (`data/icons/.../io.github.quanta.svg`). `app._on_about` calls
+  `set_application_icon("io.github.quanta")`. Update that call too.
 - **Test:** `tests/test_smoke.py::test_app_id_shape`.
 
 ### Change the version
 
-- **Where:** `__version__` in `src/desktopcontrol/__init__.py`.
+- **Where:** `__version__` in `src/quanta/__init__.py`.
 - **Also:** `app._on_about` has its own `set_version("0.1.0")`. Update both,
   or use `__version__` there (a small cleanup).
 
 ### Add a keyboard shortcut or menu action
 
-1. Create an action in `DesktopControlApp._setup_actions()` in `app.py`.
+1. Create an action in `QuantaApp._setup_actions()` in `app.py`.
 2. Bind an accelerator in `__init__` with `set_accels_for_action`.
 3. For a menu entry, add it to `_build_menu()` in `shared/ui/window.py` with
    the `app.<name>` target.
@@ -102,7 +102,7 @@ Nothing in `shell/` or `shared/` changes.
 ### Load custom CSS
 
 - **Status:** no CSS file exists yet. `README.md` mentions `data/style.css`.
-- **Recipe:** in `DesktopControlApp.do_startup()`, create a
+- **Recipe:** in `QuantaApp.do_startup()`, create a
   `Gtk.CssProvider`, call `load_from_path()` on the file in `data/`, and
   call `Gtk.StyleContext.add_provider_for_display()`.
 

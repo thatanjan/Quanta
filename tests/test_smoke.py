@@ -7,11 +7,11 @@ import pytest
 
 def test_imports():
     """Every package module imports without a display."""
-    import desktopcontrol  # noqa: F401
-    from desktopcontrol import app, main  # noqa: F401
-    from desktopcontrol.shared.core import paths, util  # noqa: F401
-    from desktopcontrol.shared.ui import window  # noqa: F401
-    from desktopcontrol.features import registry  # noqa: F401
+    import quanta  # noqa: F401
+    from quanta import app, main  # noqa: F401
+    from quanta.shared.core import paths, util  # noqa: F401
+    from quanta.shared.ui import window  # noqa: F401
+    from quanta.features import registry  # noqa: F401
 
 
 def test_no_ui_xml_left():
@@ -22,13 +22,13 @@ def test_no_ui_xml_left():
 def test_util_data_dir():
     """data_dir() finds the icons directory in a source checkout."""
     pytest.importorskip("gi")
-    from desktopcontrol.shared.core.paths import data_dir
+    from quanta.shared.core.paths import data_dir
 
     assert (data_dir() / "icons").is_dir()
 
 
 def test_app_id_shape():
     """APP_ID looks like a reverse-domain D-Bus name."""
-    from desktopcontrol.main import APP_ID
+    from quanta.main import APP_ID
 
     assert "." in APP_ID and " " not in APP_ID

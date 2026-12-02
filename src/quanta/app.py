@@ -9,7 +9,7 @@ from .shared.core.paths import data_dir
 from .shared.ui.window import MainWindow
 
 
-class DesktopControlApp(Adw.Application):
+class QuantaApp(Adw.Application):
     """Top-level application object."""
 
     def __init__(self, application_id: str, flags: Gio.ApplicationFlags) -> None:
@@ -55,9 +55,9 @@ class DesktopControlApp(Adw.Application):
     def _on_about(self, _action: Gio.Action, _param: GLib.Variant | None) -> None:
         """Show the standard libadwaita about dialog."""
         dialog = Adw.AboutWindow(transient_for=self.get_active_window())
-        dialog.set_application_name("Desktop-Control")
-        dialog.set_application_icon("io.github.desktopcontrol")
-        # Must match desktopcontrol.__version__ (kept in sync by hand).
+        dialog.set_application_name("Quanta")
+        dialog.set_application_icon("io.github.quanta")
+        # Must match quanta.__version__ (kept in sync by hand).
         dialog.set_version("0.1.0")
         dialog.set_developer_name("anjan")
         dialog.add_link_section("https://wayland.freedesktop.org/")

@@ -2,7 +2,7 @@
 
 The Monitor Control feature: a layout canvas of connected outputs, an info
 card, and DDC/CI picture controls (brightness, contrast, sharpness, gamma,
-color preset). Code lives in `src/desktopcontrol/features/monitor/`.
+color preset). Code lives in `src/quanta/features/monitor/`.
 
 Read [../architecture.md](../architecture.md) first for the layers and the
 threading model.

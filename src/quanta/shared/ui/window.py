@@ -13,7 +13,7 @@ def _build_menu() -> Gio.MenuModel:
     """Build the primary menu model: About and Quit."""
     menu = Gio.Menu()
     section = Gio.Menu()
-    section.append("_About Desktop-Control", "app.about")
+    section.append("_About Quanta", "app.about")
     section.append("_Quit", "app.quit")
     menu.append_section(None, section)
     return menu
@@ -23,13 +23,13 @@ class MainWindow(Adw.ApplicationWindow):
     """Window shell. Each feature is one sidebar row + one page in the view stack.
 
     The feature list is passed in (the app supplies it from the registry), so
-    this module never imports ``desktopcontrol.features``.
+    this module never imports ``quanta.features``.
     """
 
     def __init__(self, features: Iterable[Feature], **kwargs) -> None:
         """Build the sidebar, page stack, header bars and toast overlay."""
         super().__init__(**kwargs)
-        self.set_title("Desktop-Control")
+        self.set_title("Quanta")
         self.set_default_size(960, 600)
 
         # Created first: row selection below already uses it.
@@ -74,7 +74,7 @@ class MainWindow(Adw.ApplicationWindow):
             nav_list.select_row(first_row)
 
         sidebar_bar = Adw.HeaderBar()
-        sidebar_bar.set_title_widget(Adw.WindowTitle(title="Desktop-Control"))
+        sidebar_bar.set_title_widget(Adw.WindowTitle(title="Quanta"))
         sidebar_toolbar = Adw.ToolbarView()
         sidebar_toolbar.add_top_bar(sidebar_bar)
         sidebar_toolbar.set_content(nav_list)

@@ -10,16 +10,16 @@ def data_dir() -> Path:
     """Return the directory holding data files.
 
     In a source checkout this is ``<repo>/data``; when installed via pip it
-    falls back to ``<prefix>/share/desktop-control``.
+    falls back to ``<prefix>/share/quanta``.
     """
-    # shared/core/paths.py sits at <repo>/src/desktopcontrol/shared/core/paths.py,
+    # shared/core/paths.py sits at <repo>/src/quanta/shared/core/paths.py,
     # so the repo root is four parents up.
     source_data = Path(__file__).resolve().parents[4] / "data"
     if source_data.is_dir():
         return source_data
 
-    installed = Path(sys.prefix) / "share" / "desktop-control"
+    installed = Path(sys.prefix) / "share" / "quanta"
     if installed.is_dir():
         return installed
 
-    raise FileNotFoundError("Could not locate the desktop-control data directory")
+    raise FileNotFoundError("Could not locate the quanta data directory")

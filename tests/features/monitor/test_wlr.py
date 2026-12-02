@@ -1,7 +1,7 @@
 """Tests for wlr-randr output parsing."""
 
-from desktopcontrol.features.monitor.core import outputs
-from desktopcontrol.features.monitor.core.edid import _parse_edid
+from quanta.features.monitor.core import outputs
+from quanta.features.monitor.core.edid import _parse_edid
 
 # Realistic wlr-randr text: DP-1 enabled with a current mode, HDMI-A-1 disabled.
 SAMPLE = """\

@@ -3,19 +3,19 @@
 **Packaging / scripts**
 | File | Purpose |
 |---|---|
-| `pyproject.toml` | Project metadata, deps (system GTK via comments), `desktop-control` console script, src layout |
+| `pyproject.toml` | Project metadata, deps (system GTK via comments), `quanta` console script, src layout |
 | `run.sh` | First run: creates venv + editable install; then launches app |
 | `dev.sh` | Dev loop: watches `src/`, `data/`, `tests/` with inotifywait, restarts app on change |
 | `.gitignore` | Excludes `.venv`, `__pycache__`, egg-info, `preview.png` |
 | `README.md` | Quick start, layout map, dev notes (set_content gotcha, Gio.Subprocess rule) |
 
-**Package `src/desktopcontrol/`**
+**Package `src/quanta/`**
 | File | Purpose |
 |---|---|
 | `__init__.py` | Central `gi.require_version()` for Gtk/Adw before any import; `__version__` |
-| `__main__.py` | `python -m desktopcontrol` → `sys.exit(main())` |
+| `__main__.py` | `python -m quanta` → `sys.exit(main())` |
 | `main.py` | argparse (`--version`, `--app-id`), creates app, `app.run()` |
-| `app.py` | `DesktopControlApp(Adw.Application)`: startup, icon search path, accels (Ctrl+Q, Ctrl+?), about action |
+| `app.py` | `QuantaApp(Adw.Application)`: startup, icon search path, accels (Ctrl+Q, Ctrl+?), about action |
 | `window.py` | `MainWindow`: collapsible sidebar (OverlaySplitView + ViewStack), headerbars, menu |
 | `monitor_page.py` | Monitor Control page: `LayoutCanvas` (cairo rects, zoom, click-select) + info card rows |
 | `wlr.py` | `wlr-randr --json` parser → `Output` dataclasses; async fetch; sysfs EDID reader (PNP, date, HDR) |
@@ -24,7 +24,7 @@
 **Data**
 | File | Purpose |
 |---|---|
-| `data/icons/.../io.github.desktopcontrol.svg` | Placeholder app icon |
+| `data/icons/.../io.github.quanta.svg` | Placeholder app icon |
 
 **Tests**
 | File | Purpose |

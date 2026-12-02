@@ -47,8 +47,8 @@ versions from `uv.lock`, run `uv sync --extra dev`.
 ```bash
 ./run.sh                     # launch
 ./dev.sh                     # relaunch on changes in src/, data/, tests/
-.venv/bin/python -m desktopcontrol --version
-.venv/bin/python -m desktopcontrol --app-id io.github.desktopcontrol.Debug
+.venv/bin/python -m quanta --version
+.venv/bin/python -m quanta --app-id io.github.quanta.Debug
 ```
 
 Use a different `--app-id` for a dev instance so it does not clash with an

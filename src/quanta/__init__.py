@@ -1,4 +1,4 @@
-"""desktop-control — a native Wayland app built with GTK 4 and libadwaita."""
+"""quanta — a native Wayland app built with GTK 4 and libadwaita."""
 
 import gi
 

@@ -1,6 +1,6 @@
-# Desktop-Control: developer docs
+# Quanta: developer docs
 
-Desktop-Control is a native Wayland app (Python, GTK 4, libadwaita). Each
+Quanta is a native Wayland app (Python, GTK 4, libadwaita). Each
 sidebar page is a **feature**. Today there is one: **Monitor Control**
 (layout canvas, monitor info, DDC/CI picture controls). Planned: Wi-Fi,
 Bluetooth, theme.

@@ -5,7 +5,7 @@ doc under `code_docs/<feature>/`.
 
 ```
 display-mon/
-├── src/desktopcontrol/    the app package
+├── src/quanta/    the app package
 │   ├── app.py, main.py    shell: application and command line
 │   ├── shared/            code used by more than one feature
 │   └── features/          one folder per sidebar feature
@@ -27,13 +27,13 @@ display-mon/
 
 | Path | Task |
 |---|---|
-| `src/desktopcontrol/` | The app. Split into shell, `shared/`, and `features/`. |
+| `src/quanta/` | The app. Split into shell, `shared/`, and `features/`. |
 | `tests/` | Tests. Need no display and no hardware. |
 | `tools/` | Developer scripts. The app never imports them. |
 | `data/` | Runtime assets. Currently only the icon. |
 | `code_docs/` | Developer documentation (this folder). |
 | `.githooks/` | Versioned git hooks. Enabled once per clone with `make hooks`. |
-| `pyproject.toml` | Package name, Python version, dependencies, `dev` extras, the `desktop-control` script, ruff and pytest settings. |
+| `pyproject.toml` | Package name, Python version, dependencies, `dev` extras, the `quanta` script, ruff and pytest settings. |
 | `uv.lock` | Exact dependency versions. Commit it. |
 | `Makefile` | Short commands. See [development.md](development.md#4-test-and-format). |
 | `run.sh` | Creates `.venv` (with system site packages, which PyGObject needs), installs in editable mode, starts the app. |
@@ -44,7 +44,7 @@ display-mon/
 ## Package layout
 
 ```
-src/desktopcontrol/
+src/quanta/
 ├── __init__.py, __main__.py, main.py, app.py    shell
 ├── shared/
 │   ├── core/        paths.py, util.py           pure helpers

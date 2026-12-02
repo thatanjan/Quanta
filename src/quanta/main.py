@@ -8,16 +8,14 @@ import sys
 from gi.repository import Gio
 
 from . import __version__
-from .app import DesktopControlApp
+from .app import QuantaApp
 
-APP_ID = "io.github.desktopcontrol"
+APP_ID = "io.github.quanta"
 
 
 def main() -> int:
     """Parse CLI arguments and run the application; returns the exit code."""
-    parser = argparse.ArgumentParser(
-        prog="desktop-control", description="desktop-control"
-    )
+    parser = argparse.ArgumentParser(prog="quanta", description="quanta")
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
@@ -30,7 +28,7 @@ def main() -> int:
     args, extra = parser.parse_known_args()
 
     flags = Gio.ApplicationFlags.DEFAULT_FLAGS
-    app = DesktopControlApp(application_id=args.app_id, flags=flags)
+    app = QuantaApp(application_id=args.app_id, flags=flags)
     return app.run([args.app_id, *extra])
 
 

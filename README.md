@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="data/icons/hicolor/scalable/apps/io.github.desktopcontrol.svg" width="128" alt="Desktop-Control logo">
+  <img src="data/icons/hicolor/scalable/apps/io.github.quanta.svg" width="128" alt="Quanta logo">
 </p>
 
-<h1 align="center">Desktop-Control</h1>
+<h1 align="center">Quanta</h1>
 
 <p align="center">
   A native Wayland control center for your desktop, built with GTK 4 and libadwaita.
@@ -12,7 +12,7 @@
 
 ## ✨ What it is
 
-Desktop-Control is a settings app for Linux Wayland sessions. It looks and
+Quanta is a settings app for Linux Wayland sessions. It looks and
 behaves like a GNOME app: a collapsible sidebar, one page per feature, and
 native libadwaita widgets. It is written in Python and talks to the system
 through standard tools (`wlr-randr`, `ddcutil`), not through a daemon.
@@ -59,7 +59,7 @@ your system packages.
 ## 🧭 Project structure
 
 ```
-src/desktopcontrol/
+src/quanta/
 ├── app.py, main.py        application shell
 ├── shared/                code used by more than one feature
 └── features/

@@ -9,4 +9,4 @@ if [[ ! -d .venv ]]; then
     uv pip install --quiet --python .venv/bin/python -e ".[dev]"
 fi
 
-exec .venv/bin/python -m desktopcontrol "$@"
+exec .venv/bin/python -m quanta "$@"
