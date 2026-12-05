@@ -1,16 +1,23 @@
 name: Release
 
-# Runs when a version tag such as v0.1.0 is pushed. Order:
-#   test    -> same checks as CI; a failing commit is never released
-#   release -> tag must be on main and match pyproject.toml; build and publish
-#   aur     -> update the stable PKGBUILDs and push them to the AUR
+# Manual only until AUR publishing is ready. Select a version tag to release;
+# AUR publishing stays disabled unless explicitly enabled at dispatch.
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish_aur:
+        description: Publish quanta and quanta-bin to the AUR
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -64,6 +71,7 @@ jobs:
             --verify-tag --title "quanta $VERSION" --generate-notes "${flags[@]}"
 
   aur:
+    if: ${{ inputs.publish_aur }}
     needs: release
     runs-on: ubuntu-24.04
     env:
