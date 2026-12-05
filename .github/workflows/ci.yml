@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_call: # lets release.yml run the same checks before publishing
 
 permissions:
   contents: read

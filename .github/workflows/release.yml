@@ -1,19 +1,26 @@
 name: Release
 
-# Runs when a version tag such as v0.1.0 is pushed. The release is published
-# only if the tag points at a commit already merged into main (stable) and
-# the tag matches the version in pyproject.toml.
+# Runs when a version tag such as v0.1.0 is pushed. Order:
+#   test    -> same checks as CI; a failing commit is never released
+#   release -> tag must be on main and match pyproject.toml; build and publish
+#   aur     -> update the stable PKGBUILDs and push them to the AUR
 
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: test
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub release
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,3 +62,53 @@ jobs:
           esac
           gh release create "$GITHUB_REF_NAME" dist/* \
             --verify-tag --title "quanta $VERSION" --generate-notes "${flags[@]}"
+
+  aur:
+    needs: release
+    runs-on: ubuntu-24.04
+    env:
+      REPO_URL: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute version and update stable PKGBUILDs
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          python3 packaging/aur/update_pkgbuilds.py "$version" \
+            --wheel "$REPO_URL/releases/download/v$version/quanta-$version-py3-none-any.whl" \
+            --tarball "$REPO_URL/archive/refs/tags/v$version.tar.gz"
+          git diff -- packaging/aur
+
+      - name: Check whether AUR deploy key is set
+        id: key
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -n "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::AUR_SSH_PRIVATE_KEY not set; skipping AUR push"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish quanta to AUR
+        if: steps.key.outputs.present == 'true'
+        uses: KSXGitHub/github-actions-deploy-aur@v2.7.2
+        with:
+          pkgname: quanta
+          pkgbuild: packaging/aur/quanta/PKGBUILD
+          commit_username: github-actions
+          commit_email: github-actions@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: "Update to ${{ github.ref_name }}"
+
+      - name: Publish quanta-bin to AUR
+        if: steps.key.outputs.present == 'true'
+        uses: KSXGitHub/github-actions-deploy-aur@v2.7.2
+        with:
+          pkgname: quanta-bin
+          pkgbuild: packaging/aur/quanta-bin/PKGBUILD
+          commit_username: github-actions
+          commit_email: github-actions@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: "Update to ${{ github.ref_name }}"
