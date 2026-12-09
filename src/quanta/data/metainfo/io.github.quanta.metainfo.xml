@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.quanta</id>
+  <name>Quanta</name>
+  <summary>Control your Wayland desktop: displays and more</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <launchable type="desktop-id">io.github.quanta.desktop</launchable>
+  <url type="homepage">https://github.com/thatanjan/Quanta</url>
+  <description>
+    <p>Quanta is a native Wayland control center built with GTK 4 and libadwaita.</p>
+  </description>
+  <categories>
+    <category>Settings</category>
+    <category>HardwareSettings</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-09"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

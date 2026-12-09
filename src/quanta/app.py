@@ -26,7 +26,7 @@ class QuantaApp(Adw.Application):
         Adw.Application.do_startup(self)
         self._setup_actions()
 
-        # During development, icons live in the checkout under data/icons.
+        # Icons ship inside the package under quanta/data/icons.
         display = Gdk.Display.get_default()
         if display is not None:
             theme = Gtk.IconTheme.get_for_display(display)

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="data/icons/hicolor/scalable/apps/io.github.quanta.svg" width="128" alt="Quanta logo">
+  <img src="src/quanta/data/icons/hicolor/scalable/apps/io.github.quanta.svg" width="128" alt="Quanta logo">
 </p>
 
 <h1 align="center">Quanta</h1>

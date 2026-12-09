@@ -26,6 +26,9 @@ quanta = "quanta.main:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+quanta = ["data/**/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

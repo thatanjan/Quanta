@@ -9,14 +9,15 @@ from pathlib import Path
 def data_dir() -> Path:
     """Return the directory holding data files.
 
-    In a source checkout this is ``<repo>/data``; when installed via pip it
-    falls back to ``<prefix>/share/quanta``.
+    The assets live inside the package (``quanta/data``), so this works for
+    source checkouts and wheel installs alike. Package-manager installs that
+    place icons under ``<prefix>/share/quanta`` are still supported.
     """
     # shared/core/paths.py sits at <repo>/src/quanta/shared/core/paths.py,
-    # so the repo root is four parents up.
-    source_data = Path(__file__).resolve().parents[4] / "data"
-    if source_data.is_dir():
-        return source_data
+    # so the package directory is three parents up.
+    package_data = Path(__file__).resolve().parents[2] / "data"
+    if package_data.is_dir():
+        return package_data
 
     installed = Path(sys.prefix) / "share" / "quanta"
     if installed.is_dir():
