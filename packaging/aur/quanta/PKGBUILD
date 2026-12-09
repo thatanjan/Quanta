@@ -6,7 +6,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Native Wayland control center built with GTK 4 and libadwaita"
 arch=('any')
-url="https://github.com/thatanjan/display-mon"
+url="https://github.com/thatanjan/quanta"
 license=('MIT')
 depends=(
   'python'
@@ -29,12 +29,12 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP') # replace with real checksum: updpkgsums
 
 build() {
-  cd "$srcdir/display-mon-$pkgver"
+  cd "$srcdir/quanta-$pkgver"
   python -m build --wheel --no-isolation
 }
 
 package() {
-  cd "$srcdir/display-mon-$pkgver"
+  cd "$srcdir/quanta-$pkgver"
 
   python -m installer --destdir="$pkgdir" dist/*.whl
 

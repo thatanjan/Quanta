@@ -4,7 +4,7 @@ A map of the repo at folder level. Each feature has its own file-by-file
 doc under `code_docs/<feature>/`.
 
 ```
-display-mon/
+quanta/
 ├── src/quanta/    the app package
 │   ├── app.py, main.py    shell: application and command line
 │   ├── shared/            code used by more than one feature

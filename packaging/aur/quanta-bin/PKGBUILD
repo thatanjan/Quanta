@@ -7,7 +7,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Native Wayland control center built with GTK 4 and libadwaita (prebuilt wheel)"
 arch=('any')
-url="https://github.com/thatanjan/display-mon"
+url="https://github.com/thatanjan/quanta"
 license=('MIT')
 depends=(
   'python'
@@ -36,7 +36,7 @@ noextract=("$pkgname-$pkgver.whl")
 package() {
   python -m installer --destdir="$pkgdir" "$srcdir/$pkgname-$pkgver.whl"
 
-  cd "$srcdir/display-mon-$pkgver"
+  cd "$srcdir/quanta-$pkgver"
 
   install -Dm644 LICENSE \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

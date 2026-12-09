@@ -3,18 +3,18 @@
 ## Goals
 
 - Native Wayland look and feel using GTK 4 and libadwaita.
-- One sidebar page per feature. A feature is self-contained: its own core,
+- A feature is self-contained: its own core,
   backend and UI. New features (Wi-Fi, Bluetooth, theme) plug in without
   changing the shell.
 - Control hardware without freezing the UI, even when a device hangs.
-- Stay generic: no per-model code paths. Anything a device reports (ranges,
+- Stay generic: no per-monitor model code paths. Anything a device reports (ranges,
   presets) is read from that device.
 
 ## Two axes: features and layers
 
 The code is organized two ways at once.
 
-**Features** are the sidebar pages. Each lives in `features/<name>/` and
+Each **Features** lives in `features/<name>/` and
 exposes one `FEATURE` object. The registry lists them. See
 [repo-layout.md](repo-layout.md#features) and the per-feature docs (for
 example [monitor/code-structure.md](monitor/code-structure.md)).
