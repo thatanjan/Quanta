@@ -13,8 +13,7 @@
 ## ✨ What it is
 
 Quanta is an all-in-one desktop settings control app for Linux Wayland.
-It brings system settings together in one native window, with one sidebar
-page per feature. Today it covers monitor layout, monitor information, and
+It brings system settings together in one native app. Today it covers monitor OSD control(Limited), monitor information, and
 monitor picture controls, with Wi-Fi, Bluetooth, and theme settings planned.
 
 Most vendor OSD software, such as Gigabyte Control Center and BenQ Display Pilot, does not run on Linux. Quanta fills that gap with a native alternative.
@@ -25,9 +24,7 @@ Most vendor OSD software, such as Gigabyte Control Center and BenQ Display Pilot
 
 - **Picture controls (DDC/CI):** adjust your monitor's on-screen display
   settings, such as brightness, contrast and sharpness, directly from the
-  desktop instead of using the monitor's OSD menu buttons. Gamma and
-  color-temperature presets are also available. Each monitor's own
-  capabilities decide which controls appear.
+  desktop instead of using the monitor's OSD menu buttons. Features are limited to [ddcutil](http://ddcutil.com/).
 
 ## 🗺️ Roadmap
 
@@ -50,8 +47,6 @@ Ideas and feature requests are welcome in the issue tracker.
 
 The app has no runtime dependencies from PyPI. GTK and PyGObject come from
 your system packages.
-
-
 
 ## 🤝 Contributing
 

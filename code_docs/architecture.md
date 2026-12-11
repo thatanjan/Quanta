@@ -6,8 +6,6 @@
 - A feature is self-contained: its own core,
   backend and UI. New features (Wi-Fi, Bluetooth, theme) plug in without
   changing the shell.
-- Control hardware without freezing the UI, even when a device hangs.
-- Stay generic: no per-monitor model code paths. Anything a device reports (ranges,
   presets) is read from that device.
 
 ## Two axes: features and layers
@@ -32,7 +30,7 @@ core      <feature>/core/*.py, shared/core/*.py  pure logic, stdlib only
 ```
 
 | Layer | Rule | Why |
-|---|---|---|
+| --- | --- | --- |
 | `core` | No GTK, no subprocess. Only the standard library. | Easy to unit test; reusable from scripts. |
 | `backend` | No widgets. Subprocess and `Gio` only. | Hardware logic can change without touching UI. |
 | `ui` | GTK widgets. Calls backend, never the reverse. | Widgets are replaceable. |
@@ -50,7 +48,7 @@ subprocess call. It has no widgets, so it stays in `backend`.
 ## Shared code
 
 | Package | Holds |
-|---|---|
+| --- | --- |
 | `shared/core/` | `paths.data_dir()`, `util.aspect_ratio()` |
 | `shared/ui/` | `window.MainWindow`, `feature.Feature`, `async_.background()` |
 
@@ -128,6 +126,6 @@ MonitorControlPage
 Per-feature state is listed in each feature's doc. Shell-level state:
 
 | State | Owner | Lifetime |
-|---|---|---|
+| --- | --- | --- |
 | Feature list | `features/registry.FEATURES` | Process |
 | Open window and its pages | `MainWindow` | Until the window closes |
