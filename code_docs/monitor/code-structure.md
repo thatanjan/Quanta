@@ -1,3 +1,5 @@
+> **Note:** These docs are mostly AI-generated.
+
 # Monitor Control: code structure
 
 The Monitor Control feature: a layout canvas of connected outputs, an info

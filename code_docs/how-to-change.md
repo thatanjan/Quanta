@@ -1,3 +1,5 @@
+> **Note:** These docs are mostly AI-generated.
+
 # How to change things
 
 Generic changes are here. Changes inside one feature are in that feature's

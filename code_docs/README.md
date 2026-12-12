@@ -1,3 +1,5 @@
+> **Note:** These docs are mostly AI-generated.
+
 # Quanta: developer docs
 
 Quanta is an all-in-one desktop settings control app for Linux Wayland.

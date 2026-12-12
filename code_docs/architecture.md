@@ -1,3 +1,5 @@
+> **Note:** These docs are mostly AI-generated.
+
 # Architecture
 
 Quanta has one core. Every feature is a package that plugs into the core
