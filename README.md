@@ -10,6 +10,9 @@
 
 ![Monitor layout preview](preview.png)
 
+> [!WARNING]
+> This software is at a very early stage. Expect bugs and breaking changes.
+
 ## ✨ What it is
 
 Quanta is an all-in-one desktop settings control app for Linux Wayland.
