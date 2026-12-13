@@ -48,8 +48,26 @@ Ideas and feature requests are welcome in the issue tracker.
 | Dependency management | 📦 uv                                                          |
 | Formatting and tests  | 🧹 ruff, pytest                                                |
 
-The app has no runtime dependencies from PyPI. GTK and PyGObject come from
-your system packages.
+PyGObject is installed from PyPI as a dependency. It builds from source, so
+install the gobject-introspection and cairo development headers first. GTK 4
+and libadwaita still come from your system packages.
+
+Install the system packages:
+
+```sh
+# Arch
+sudo pacman -S gobject-introspection cairo gtk4 libadwaita
+# Debian / Ubuntu
+sudo apt install libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-4.0 gir1.2-adw-1
+# Fedora
+sudo dnf install gobject-introspection-devel cairo-gobject-devel gtk4 libadwaita
+```
+
+Then install quanta from this checkout:
+
+```sh
+sh install.sh --local
+```
 
 ## 🤝 Contributing
 

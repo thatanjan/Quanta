@@ -7,39 +7,52 @@
 #
 # Pass --uninstall to remove the desktop entry and uninstall the package.
 #
-# Override the install source with QUANTA_SOURCE, e.g.:
-#   QUANTA_SOURCE=quanta sh install.sh   # once published to PyPI
+# Choose the install source with --source or --local (or QUANTA_SOURCE), e.g.:
+#   sh install.sh --local                # install from this cloned checkout
+#   sh install.sh --source quanta        # once published to PyPI
 
 set -eu
 
 PACKAGE='quanta'
 COMMAND='quanta'
-SOURCE="${QUANTA_SOURCE:-git+https://github.com/thatanjan/Quanta.git}"
+DEFAULT_SOURCE='git+https://github.com/thatanjan/Quanta.git'
+SOURCE="${QUANTA_SOURCE:-$DEFAULT_SOURCE}"
 ACTION='install'
-
-usage() {
-    cat <<'EOF'
-Usage: install.sh [--uninstall] [--help]
-
-  (no args)       Install or upgrade quanta, then register desktop entry.
-  --uninstall     Remove the desktop entry and uninstall quanta.
-
-Environment:
-  QUANTA_SOURCE   Override install source
-                  (default: git+https://github.com/thatanjan/Quanta.git)
-EOF
-}
-
-for arg in "$@"; do
-    case "$arg" in
-        --uninstall) ACTION='uninstall' ;;
-        --help|-h) usage; exit 0 ;;
-        *) printf 'Unknown argument: %s\n' "$arg" >&2; usage >&2; exit 2 ;;
-    esac
-done
 
 err() { printf '%s\n' "$*" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
+
+usage() {
+    cat <<'EOF'
+Usage: install.sh [--source SPEC | --local] [--uninstall] [--help]
+
+  (no args)           Install or upgrade quanta from GitHub, then register
+                      desktop entry.
+  --source SPEC       Install from SPEC: a GitHub URL, a local path, or a
+                      PyPI package name.
+  --local             Install from the cloned checkout containing this script.
+  --uninstall         Remove the desktop entry and uninstall quanta.
+
+Environment:
+  QUANTA_SOURCE       Default install source when no --source/--local is given
+                      (default: git+https://github.com/thatanjan/Quanta.git)
+EOF
+}
+
+LOCAL=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --uninstall) ACTION='uninstall' ;;
+        --source)
+            [ $# -ge 2 ] || { err '--source requires a value'; usage >&2; exit 2; }
+            SOURCE="$2"; shift ;;
+        --source=*) SOURCE="${1#--source=}" ;;
+        --local) LOCAL=1 ;;
+        --help|-h) usage; exit 0 ;;
+        *) printf 'Unknown argument: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+    esac
+    shift
+done
 
 bootstrap_uv() {
     err "Neither 'uv' nor 'pipx' is available."
@@ -137,6 +150,17 @@ do_uninstall() {
     fi
     printf '>> Done.\n'
 }
+
+if [ "$LOCAL" = 1 ]; then
+    SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+    if ! grep -q '^name = "quanta"' "$SCRIPT_DIR/pyproject.toml" 2>/dev/null; then
+        err "--local needs install.sh to run from a quanta checkout, but no"
+        err "quanta pyproject.toml was found in: $SCRIPT_DIR"
+        err "Run it as: sh path/to/install.sh --local"
+        exit 2
+    fi
+    SOURCE="$SCRIPT_DIR"
+fi
 
 case "$ACTION" in
     install) do_install ;;
