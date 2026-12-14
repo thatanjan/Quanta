@@ -50,26 +50,12 @@ First make sure you have the system packages installed:
 
 ```sh
 # Arch
-sudo pacman -S gobject-introspection cairo gtk4 libadwaita
+sudo pacman -S gobject-introspection cairo gtk4 libadwaita ddcutil
 # Debian / Ubuntu
-sudo apt install libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-4.0 gir1.2-adw-1
+sudo apt install libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-4.0 gir1.2-adw-1 ddcutil
 # Fedora
-sudo dnf install gobject-introspection-devel cairo-gobject-devel gtk4 libadwaita
+sudo dnf install gobject-introspection-devel cairo-gobject-devel gtk4 libadwaita ddcutil
 ```
-
-Install feature-specific packages only for the features you plan to use. You
-can leave out a package if you do not need its feature. For now, it's just ddcutil.
-
-```sh
-# Arch
-sudo pacman -S ddcutil
-# Debian / Ubuntu
-sudo apt install ddcutil
-# Fedora
-sudo dnf install ddcutil
-```
-
-- `ddcutil`: For monitor osd control
 
 For installing Quanta, run:
 
