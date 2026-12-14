@@ -1,0 +1,65 @@
+# Maintainer: anjan
+# Builds the latest commit of the develop branch (unstable).
+# Stable releases come from main via quanta/quanta-bin.
+
+pkgname=quanta-git
+_pkgname=quanta
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc="Native Wayland control center built with GTK 4 and libadwaita (git version)"
+arch=('any')
+url="https://github.com/thatanjan/quanta"
+license=('MIT')
+depends=(
+  'python'
+  'python-gobject'
+  'gtk4'
+  'libadwaita'
+  'wlr-randr'
+)
+optdepends=(
+  'ddcutil: DDC/CI brightness, contrast and picture presets'
+)
+makedepends=(
+  'git'
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname" 'quanta-bin')
+source=("$pkgname::git+$url.git#branch=develop")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/$pkgname"
+  local version
+  version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -n1)
+  printf "%s.r%s.g%s" "$version" \
+    "$(git rev-list --count HEAD)" \
+    "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cd "$srcdir/$pkgname"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$srcdir/$pkgname"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm644 LICENSE \
+    "$pkgdir/usr/share/licenses/$_pkgname/LICENSE"
+  install -Dm644 src/quanta/data/applications/io.github.quanta.desktop \
+    -t "$pkgdir/usr/share/applications/"
+  install -Dm644 src/quanta/data/icons/hicolor/scalable/apps/io.github.quanta.svg \
+    -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+
+  # paths.data_dir() falls back to <prefix>/share/quanta when the app is
+  # installed as a package, so the icon search path must exist there.
+  install -d "$pkgdir/usr/share/quanta"
+  cp -a src/quanta/data/icons "$pkgdir/usr/share/quanta/"
+}

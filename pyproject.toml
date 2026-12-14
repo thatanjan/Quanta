@@ -1,29 +1,41 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "display-mon"
+name = "quanta"
 version = "0.1.0"
 description = "Native Wayland app built with Python, GTK 4 and libadwaita"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
-# NOTE: PyGObject (gi) and the GTK4/libadwaita typelibs come from the SYSTEM
-# packages, not from PyPI. The venv is created with --system-site-packages.
-# On Debian/Ubuntu: sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
-# On Fedora: sudo dnf install python3-pygobject gtk4 libadwaita
-# On Arch: sudo pacman -S python-gobject gtk4 libadwaita
-dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+# PyGObject builds from source, so it needs the gobject-introspection and cairo
+# development headers. The GTK4/libadwaita typelibs still come from the SYSTEM.
+# On Debian/Ubuntu: sudo apt install libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-4.0 gir1.2-adw-1
+# On Fedora: sudo dnf install gobject-introspection-devel cairo-gobject-devel gtk4 libadwaita
+# On Arch: sudo pacman -S gobject-introspection cairo gtk4 libadwaita
+dependencies = ["PyGObject>=3.50"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.17"]
 
 [project.scripts]
-display-mon = "displaymon.main:main"
+quanta = "quanta.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+quanta = ["data/**/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

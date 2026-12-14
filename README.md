@@ -1,75 +1,80 @@
-# display-mon
+<h1 align="center">Quanta</h1>
 
-A native Wayland Linux app scaffold: **Python + GTK 4 + libadwaita** (PyGObject).
+<p align="center">
+  A native Wayland control center for your desktop, built with GTK 4 and libadwaita.
+</p>
 
-## Requirements
+![Monitor layout preview](./preview.png)
 
-A Linux system with a Wayland session and these *system* packages (not pip):
+> [!WARNING]
+> This software is at a very early stage. Expect bugs and breaking changes.
 
-| Distro | Packages |
-|---|---|
-| Arch | `python-gobject` `gtk4` `libadwaita` |
-| Debian/Ubuntu | `python3-gi` `gir1.2-gtk-4.0` `gir1.2-adw-1` |
-| Fedora | `python3-pygobject` `gtk4` `libadwaita` |
+## ✨ What it is
 
-## Quick start
+Quanta is an all-in-one desktop settings control app for Linux Wayland.
+It brings system settings together in one native app. Today it covers monitor OSD control(Limited), monitor information, and
+monitor picture controls, with Wi-Fi, Bluetooth, and theme settings planned.
 
-```bash
-./run.sh                 # creates .venv on first run, installs, launches
-./dev.sh                 # auto-restart on changes to src/, data/, tests/ (needs inotify-tools)
+Most vendor OSD software, such as Gigabyte Control Center and BenQ Display Pilot, does not run on Linux. Quanta fills that gap with a native alternative.
+
+## 🖥️ Current features
+
+### Monitor Control
+
+- **Picture controls (DDC/CI):** adjust your monitor's on-screen display
+  settings, such as brightness, contrast and sharpness, directly from the
+  desktop instead of using the monitor's OSD menu buttons. Features are limited to [ddcutil](http://ddcutil.com/).
+
+## 🗺️ Roadmap
+
+- [ ] 📶 **Wi-Fi:** scan, connect and manage networks
+- [ ] 🔵 **Bluetooth:** pair and manage devices
+- [ ] 🎨 **Theme:** appearance and accent color control
+
+Ideas and feature requests are welcome in the issue tracker.
+
+## 🧰 Tech stack
+
+| Layer                 | Technology                                                     |
+| --------------------- | -------------------------------------------------------------- |
+| Language              | 🐍 Python 3.11+                                                |
+| UI toolkit            | 🪟 GTK 4 and libadwaita, through PyGObject                     |
+| Display               | 🖼️ `wlr-randr` (wlroots compositors such as Hyprland and Sway) |
+| Monitor control       | 🔆 `ddcutil` (DDC/CI over I²C)                                 |
+| Dependency management | 📦 uv                                                          |
+| Formatting and tests  | 🧹 ruff, pytest                                                |
+
+## Installation
+
+First make sure you have the system packages installed:
+
+```sh
+# Arch
+sudo pacman -S gobject-introspection cairo gtk4 libadwaita ddcutil
+# Debian / Ubuntu
+sudo apt install libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-4.0 gir1.2-adw-1 ddcutil
+# Fedora
+sudo dnf install gobject-introspection-devel cairo-gobject-devel gtk4 libadwaita ddcutil
 ```
 
-Or manually:
+For installing Quanta, run:
 
-```bash
-python3 -m venv --system-site-packages .venv   # system-site-packages: PyGObject lives on the system
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m displaymon
+```sh
+curl -LsSf https://raw.githubusercontent.com/thatanjan/quanta/main/install.sh | sh
 ```
 
-Useful flags:
+## 🤝 Contributing
 
-```bash
-.venv/bin/python -m displaymon --version
-.venv/bin/python -m displaymon --app-id dev.anjan.displaymon.Debug  # separate instance for dev
-```
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you start.
 
-## Layout
+> [!IMPORTANT]
+> **Agentic coding is welcome. Vibe coding is not.**
+>
+> Using AI tools to write, refactor or test code is fine. Accepting code
+> you have not read, run or understood is not. You own every line you
+> submit: review it, test it on real hardware where it matters, and be able
+> to explain every change in the review.
 
-```
-data/
-  icons/hicolor/...     # app icon (dev search path added at startup)
-src/displaymon/
-  main.py               # entry point / argument parsing
-  app.py                # Adw.Application: actions, accelerators, about dialog
-  window.py             # MainWindow: widget tree built in pure Python
-  util.py               # data-file lookup helpers
-tests/                  # pytest smoke tests
-pyproject.toml          # metadata + `display-mon` console script
-```
+## 🙌 Acknowledgements
 
-## Development notes
-
-- **UI**: pure Python, no `.ui` XML. Build widgets in `window.py`; dynamic
-  content (e.g. rows from `ddcutil` output) is appended in loops. Run
-  `ddcutil` through `Gio.Subprocess` so the UI never blocks.
-- **Gotcha**: set `Adw.ApplicationWindow` content with `self.set_content(widget)`.
-  `Gtk.Window.set_child()` aborts at runtime on Adw windows.
-- **Toasts**: `self._toast_overlay.add_toast(Adw.Toast.new("..."))` — the
-  window content is wrapped in an `AdwToastOverlay`.
-- **Styling**: libadwaita handles theming (light/dark follows the system).
-  Add custom CSS under `data/style.css` and load it with `Gtk.CssProvider`.
-- **Wayland specifics**: GTK 4 is Wayland-native; no X11 backend needed.
-  For compositor-specific features (e.g. output management), look into
-  `wayland-protocols` via the `pywayland` package — note that `wlr-output-management`
-  is typically restricted to trusted clients.
-- **Testing**: `pytest` runs headless-safe smoke tests. To test the GUI in CI,
-  use `xvfb` or a headless Wayland compositor such as `cage`/`wayland` in a session.
-- **Later packaging**: when you want distribution, add a Flatpak manifest
-  (org.gnome.Platform runtime includes GTK 4 + libadwaita).
-
-## Run tests
-
-```bash
-.venv/bin/pytest
-```
+- [HyprMod](https://github.com/BlueManCZ/hyprmod)

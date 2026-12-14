@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "caveman-commit": {
+      "commit": "41d4d9afb04a62a4ced3285326998b44895493b1",
+      "computedHash": "2c1472fb59eedd3cfba0b6512dc470a00287343ade421db55c21a6fb52afbe86",
+      "skillPath": "skills/caveman-commit/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "code-comments": {
+      "commit": "01c90b37227c279931bfad57cb6e2d2b0c2779b1",
+      "computedHash": "6fa54bb53723531fe4810051b3ece6de1ee7a93ec176c8ce816da26a17b09379",
+      "skillPath": "skills/code-comments/SKILL.md",
+      "source": "StreamOfRon/agent-skills",
+      "sourceType": "github"
+    },
+    "create-readme": {
+      "commit": "c6c7ee0fccacd621aa968a4aa2a486caafe6e794",
+      "computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "documentation": {
+      "commit": "0f9465302d18cc503f46846404d270678dc2e971",
+      "computedHash": "d401429502dcfb37aadfbeddcc3577a9618c393555d305c56821800570dcd1ed",
+      "skillPath": "engineering/skills/documentation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "github-actions": {
+      "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "computedHash": "ad180ec4e5dbc0b73695c269cd9e1bae465222ab7afb27ea4df2c162efcaadee",
+      "skillPath": "skills/github-actions/SKILL.md",
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

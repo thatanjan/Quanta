@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Quanta
+GenericName=Control Center
+Comment=Control your Wayland desktop: displays and more
+Exec=quanta
+Icon=io.github.quanta
+Terminal=false
+Categories=GTK;Settings;HardwareSettings;
+Keywords=display;monitor;brightness;layout;settings;
+StartupNotify=true
+X-GNOME-UsesNotifications=false

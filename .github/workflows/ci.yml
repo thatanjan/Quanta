@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_call: # lets release.yml run the same checks before publishing
+
+permissions:
+  contents: read
+
+# Cancel obsolete CI runs, but let release-triggered checks finish.
+concurrency:
+  group: ${{ github.workflow }}-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.workflow != 'Release' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system GTK4, libadwaita and PyGObject
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+
+      - name: Create venv with system site-packages (for gi)
+        run: uv venv --system-site-packages --python /usr/bin/python3 .venv
+
+      - name: Install project and dev tools
+        run: uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Check formatting
+        run: .venv/bin/ruff format --check src tests
+
+      - name: Run tests
+        run: .venv/bin/pytest -q

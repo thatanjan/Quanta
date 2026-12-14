@@ -1,0 +1,122 @@
+name: Release
+
+# Manual only until AUR publishing is ready. Select a version tag to release;
+# AUR publishing stays disabled unless explicitly enabled at dispatch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_aur:
+        description: Publish quanta and quanta-bin to the AUR
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to check that the tag is on main
+
+      - name: Check that the tag is on main
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME does not point at a commit on main"
+            exit 1
+          fi
+
+      - name: Check that the tag matches pyproject.toml
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::pyproject version $version does not match tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build wheel and sdist
+        run: uv build --out-dir dist
+
+      - name: Write checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          flags=()
+          case "$GITHUB_REF_NAME" in
+            *-*) flags+=(--prerelease) ;;   # e.g. v0.2.0-rc1
+          esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "quanta $VERSION" --generate-notes "${flags[@]}"
+
+  aur:
+    if: ${{ inputs.publish_aur }}
+    needs: release
+    runs-on: ubuntu-24.04
+    env:
+      REPO_URL: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute version and update stable PKGBUILDs
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          python3 packaging/aur/update_pkgbuilds.py "$version" \
+            --wheel "$REPO_URL/releases/download/v$version/quanta-$version-py3-none-any.whl" \
+            --tarball "$REPO_URL/archive/refs/tags/v$version.tar.gz"
+          git diff -- packaging/aur
+
+      - name: Check whether AUR deploy key is set
+        id: key
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -n "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::AUR_SSH_PRIVATE_KEY not set; skipping AUR push"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish quanta to AUR
+        if: steps.key.outputs.present == 'true'
+        uses: KSXGitHub/github-actions-deploy-aur@v2.7.2
+        with:
+          pkgname: quanta
+          pkgbuild: packaging/aur/quanta/PKGBUILD
+          commit_username: github-actions
+          commit_email: github-actions@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: "Update to ${{ github.ref_name }}"
+
+      - name: Publish quanta-bin to AUR
+        if: steps.key.outputs.present == 'true'
+        uses: KSXGitHub/github-actions-deploy-aur@v2.7.2
+        with:
+          pkgname: quanta-bin
+          pkgbuild: packaging/aur/quanta-bin/PKGBUILD
+          commit_username: github-actions
+          commit_email: github-actions@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: "Update to ${{ github.ref_name }}"

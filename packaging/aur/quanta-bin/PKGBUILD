@@ -1,0 +1,52 @@
+# Maintainer: anjan
+# Installs the prebuilt pure-Python wheel from the GitHub release.
+# The source tarball is used only for the desktop entry, icons and license.
+
+pkgname=quanta-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Native Wayland control center built with GTK 4 and libadwaita (prebuilt wheel)"
+arch=('any')
+url="https://github.com/thatanjan/quanta"
+license=('MIT')
+depends=(
+  'python'
+  'python-gobject'
+  'gtk4'
+  'libadwaita'
+  'wlr-randr'
+)
+optdepends=(
+  'ddcutil: DDC/CI brightness, contrast and picture presets'
+)
+makedepends=(
+  'python-installer'
+)
+conflicts=('quanta' 'quanta-git')
+source=(
+  "$pkgname-$pkgver.whl::$url/releases/download/v$pkgver/quanta-$pkgver-py3-none-any.whl"
+  "$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+)
+sha256sums=(
+  'SKIP' # wheel: replace with real checksum
+  'SKIP' # source tarball: replace with real checksum
+)
+noextract=("$pkgname-$pkgver.whl")
+
+package() {
+  python -m installer --destdir="$pkgdir" "$srcdir/$pkgname-$pkgver.whl"
+
+  cd "$srcdir/quanta-$pkgver"
+
+  install -Dm644 LICENSE \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 src/quanta/data/applications/io.github.quanta.desktop \
+    -t "$pkgdir/usr/share/applications/"
+  install -Dm644 src/quanta/data/icons/hicolor/scalable/apps/io.github.quanta.svg \
+    -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+
+  # paths.data_dir() falls back to <prefix>/share/quanta when the app is
+  # installed as a package, so the icon search path must exist there.
+  install -d "$pkgdir/usr/share/quanta"
+  cp -a src/quanta/data/icons "$pkgdir/usr/share/quanta/"
+}

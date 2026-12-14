@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Block pushes with unformatted Python or failing tests.
+# Enable once per clone: make hooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+if [[ ! -x .venv/bin/ruff ]]; then
+    echo "pre-push: .venv/bin/ruff missing; run ./run.sh or uv pip install --python .venv/bin/python -e '.[dev]'" >&2
+    exit 1
+fi
+
+if ! .venv/bin/ruff format --check src tests >/dev/null; then
+    echo "pre-push: unformatted Python. Run 'make format', then commit." >&2
+    exit 1
+fi
+
+.venv/bin/pytest -q
