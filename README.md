@@ -4,7 +4,7 @@
   A native Wayland control center for your desktop, built with GTK 4 and libadwaita.
 </p>
 
-![Monitor layout preview](preview.png)
+![Monitor layout preview](./preview.png)
 
 > [!WARNING]
 > This software is at a very early stage. Expect bugs and breaking changes.
