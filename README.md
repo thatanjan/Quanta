@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="src/quanta/data/icons/hicolor/scalable/apps/io.github.quanta.svg" width="128" alt="Quanta logo">
-</p>
-
 <h1 align="center">Quanta</h1>
 
 <p align="center">
@@ -48,11 +44,9 @@ Ideas and feature requests are welcome in the issue tracker.
 | Dependency management | 📦 uv                                                          |
 | Formatting and tests  | 🧹 ruff, pytest                                                |
 
-PyGObject is installed from PyPI as a dependency. It builds from source, so
-install the gobject-introspection and cairo development headers first. GTK 4
-and libadwaita still come from your system packages.
+## Installation
 
-Install the system packages:
+First make sure you have the system packages installed:
 
 ```sh
 # Arch
@@ -63,10 +57,24 @@ sudo apt install libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-4.0 gir1.2-adw
 sudo dnf install gobject-introspection-devel cairo-gobject-devel gtk4 libadwaita
 ```
 
-Then install quanta from this checkout:
+Install feature-specific packages only for the features you plan to use. You
+can leave out a package if you do not need its feature. For now, it's just ddcutil.
 
 ```sh
-sh install.sh --local
+# Arch
+sudo pacman -S ddcutil
+# Debian / Ubuntu
+sudo apt install ddcutil
+# Fedora
+sudo dnf install ddcutil
+```
+
+- `ddcutil`: For monitor osd control
+
+For installing Quanta, run:
+
+```sh
+curl -LsSf https://raw.githubusercontent.com/thatanjan/quanta/main/install.sh | sh
 ```
 
 ## 🤝 Contributing
